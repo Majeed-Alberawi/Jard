@@ -54,6 +54,7 @@ export interface VideoFilters {
   track?: number;
   series?: number;
   year?: number;
+  stage?: number;
   status?: VideoStatus;
   importance?: number; // user 1-5
   central?: boolean;

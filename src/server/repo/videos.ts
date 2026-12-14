@@ -65,6 +65,7 @@ export function listVideos(f: VideoFilters): VideoRow[] {
   if (f.track) add("t.id = @track", "track", f.track);
   if (f.series) add("v.series_id = @series", "series", f.series);
   if (f.year) add("v.approx_year = @year", "year", f.year);
+  if (f.stage) add("v.stage = @stage", "stage", f.stage);
   if (f.status) add("COALESCE(u.status,'unsorted') = @status", "status", f.status);
   if (f.importance) add("u.importance = @imp", "imp", f.importance);
   if (f.central) add("v.is_central = 1");

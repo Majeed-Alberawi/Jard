@@ -6,7 +6,7 @@ import { clock, minutes } from "@/lib/format";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/misc";
 import { useLastOpened } from "./queries";
 
-export function HomeView() {
+export function TodayView() {
   const { data, isLoading, isError, refetch } = useLastOpened();
   return (
     <div className="grid gap-6">

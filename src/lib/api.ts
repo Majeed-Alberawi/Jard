@@ -9,6 +9,7 @@ export const filtersSchema = z.object({
   track: num,
   series: num,
   year: num,
+  stage: num,
   status: z.enum(["unsorted", "assigned", "in_progress", "done", "to_repeat"]).optional(),
   importance: z.coerce.number().int().min(1).max(5).optional(),
   central: bool,

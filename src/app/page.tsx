@@ -1,5 +1,5 @@
-import { HomeView } from "@/features/library/home-view";
+import { Landing } from "@/features/landing/landing";
 
 export default function Page() {
-  return <HomeView />;
+  return <Landing />;
 }
