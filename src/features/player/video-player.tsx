@@ -16,6 +16,7 @@ export function VideoPlayer({ videoId, youtubeId, title, startSec }: { videoId: 
   const yt = useRef<YTPlayer | null>(null);
   const pos = useRef(startSec);
   const dirty = useRef(false);
+  const watched = useRef(0); // seconds actually played since last save
   const qc = useQueryClient();
   const [error, setError] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -24,13 +25,15 @@ export function VideoPlayer({ videoId, youtubeId, title, startSec }: { videoId: 
   const flush = (beacon = false) => {
     if (!dirty.current) return;
     dirty.current = false;
-    savePositionNow(videoId, pos.current, beacon);
+    const delta = Math.floor(watched.current);
+    watched.current -= delta;
+    savePositionNow(videoId, pos.current, beacon, delta);
   };
 
   useEffect(() => {
     let dead = false;
     let tick: ReturnType<typeof setInterval> | undefined;
-    set({ videoId, positionSec: startSec, durationSec: 0, playing: false });
+    set({ videoId, positionSec: startSec, durationSec: 0, playing: false, ended: false });
 
     loadYouTube()
       .then((YT) => {
@@ -48,6 +51,7 @@ export function VideoPlayer({ videoId, youtubeId, title, startSec }: { videoId: 
             onStateChange: (e: { data: number }) => {
               const isPlaying = e.data === YT.PlayerState.PLAYING;
               set({ playing: isPlaying, durationSec: yt.current?.getDuration() ?? 0 });
+              if (e.data === YT.PlayerState.ENDED) set({ ended: true });
               if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
                 pos.current = yt.current?.getCurrentTime() ?? pos.current;
                 dirty.current = true;
@@ -72,6 +76,7 @@ export function VideoPlayer({ videoId, youtubeId, title, startSec }: { videoId: 
           if (usePlayer.getState().playing) {
             pos.current = p.getCurrentTime();
             dirty.current = true;
+            watched.current += 0.5;
             set({ positionSec: pos.current });
           }
         }, 500);

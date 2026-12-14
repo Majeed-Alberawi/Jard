@@ -40,6 +40,7 @@ export interface VideoDetail extends VideoRow {
   tags: string[];
   prevId: number | null;
   nextId: number | null;
+  nextReviewAt: string | null;
 }
 
 export interface FilterOptions {
@@ -62,4 +63,26 @@ export interface VideoFilters {
   tag?: number;
   minDur?: number;
   maxDur?: number;
+}
+
+export interface Note {
+  id: number;
+  videoId: number;
+  body: string;
+  timestampSec: number | null;
+  createdAt: string;
+}
+
+export interface TodayData {
+  timeZone: string;
+  goalMin: number;
+  activeDayMin: number;
+  todaySec: number;
+  progress: { videosDone: number; videosTotal: number; minDone: number; minTotal: number };
+  periods: { year: number; stage: number; done: number; total: number }[];
+  streaks: { current: number; longest: number; total: number };
+  heatmap: { date: string; seconds: number }[];
+  reviewsDue: number;
+  last: VideoRow | null;
+  next: VideoRow | null;
 }

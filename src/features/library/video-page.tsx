@@ -2,14 +2,18 @@
 
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, Star } from "lucide-react";
-import { STATUS_LABELS } from "@/lib/types";
 import { digits, minutes } from "@/lib/format";
 import { Badge, EmptyState, ErrorState, Skeleton } from "@/components/ui/misc";
 import { VideoPlayer } from "@/features/player/video-player";
 import { useVideo } from "./queries";
+import { FinishPrompt, Notes, StudyPanel } from "./study-panel";
+import { usePlayer } from "@/features/player/store";
+import { useState } from "react";
 
 export function VideoPage({ id }: { id: number }) {
   const { data: v, isLoading, isError, error, refetch } = useVideo(id);
+  const ended = usePlayer((s) => s.ended);
+  const [dismissed, setDismissed] = useState<number | null>(null);
 
   if (isLoading)
     return (
@@ -37,12 +41,14 @@ export function VideoPage({ id }: { id: number }) {
       </header>
 
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_22rem]">
-        <VideoPlayer key={v.id} videoId={v.id} youtubeId={v.youtubeId} title={v.title} startSec={v.positionSec} />
+        <div className="grid gap-5">
+          <VideoPlayer key={v.id} videoId={v.id} youtubeId={v.youtubeId} title={v.title} startSec={v.positionSec} />
+          {ended && v.status !== "done" && dismissed !== v.id && <FinishPrompt v={v} onClose={() => setDismissed(v.id)} />}
+          <Notes videoId={v.id} />
+        </div>
 
         <aside className="glass-strong grid gap-4 rounded-[12px] p-5" aria-label="تفاصيل الفيديو">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-            <Row k="الحالة"><Badge tone="primary">{STATUS_LABELS[v.status]}</Badge></Row>
-            <Row k="المسار">{v.track ?? "—"}</Row>
             <Row k="المدة"><span className="num">{minutes(v.durationMin)}</span></Row>
             <Row k="السنة التقريبية"><span className="num">{v.approxYear ? digits(v.approxYear) : "—"}</span></Row>
             <Row k="الأهمية المقترحة">{v.importance ?? "—"}</Row>
@@ -52,9 +58,7 @@ export function VideoPage({ id }: { id: number }) {
             <div className="flex flex-wrap gap-1.5">{v.tags.map((t) => <Badge key={t}>{t}</Badge>)}</div>
           )}
           {v.note && <p className="rounded-[12px] bg-black/4 p-3 text-sm leading-relaxed text-muted dark:bg-white/6">{v.note}</p>}
-          <p className="rounded-[12px] border border-dashed border-line p-3 text-xs text-faint">
-            التقييم والفكرة المحركة والملاحظات المؤرّخة تأتي في المرحلة الثانية.
-          </p>
+          <StudyPanel v={v} />
           <a href={v.watchUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-sm text-primary-700 dark:text-primary-300">
             <ExternalLink className="size-4" aria-hidden />افتح في يوتيوب
           </a>

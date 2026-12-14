@@ -1,5 +1,6 @@
 import "server-only";
 import { sqlite } from "@/db/client";
+import { dayKey } from "@/lib/stats";
 import type { FilterOptions, VideoDetail, VideoFilters, VideoRow, VideoStatus } from "@/lib/types";
 
 const FROM = `
@@ -8,7 +9,7 @@ const FROM = `
          v.is_central, v.listen_in_gaps, v.approx_year, v.stage, v.note, v.content_type, v.core_idea AS inv_core_idea,
          COALESCE(u.status,'unsorted') AS status, u.importance AS user_importance,
          u.core_idea AS user_core_idea, COALESCE(u.position_sec,0) AS position_sec,
-         COALESCE(u.needs_review,0) AS needs_review, u.last_opened_at
+         COALESCE(u.needs_review,0) AS needs_review, u.last_opened_at, u.next_review_at
   FROM videos v
   LEFT JOIN series s ON s.id = v.series_id
   LEFT JOIN user_video_state u ON u.video_id = v.id
@@ -100,6 +101,7 @@ export function getVideo(id: number): VideoDetail | null {
     contentType: (r.content_type as string) ?? null,
     tags: tags.map((t) => t.name),
     prevId: idx > 0 ? ids[idx - 1] : null,
+    nextReviewAt: (r.next_review_at as string) ?? null,
     nextId: idx >= 0 && idx < ids.length - 1 ? ids[idx + 1] : null,
   };
 }
@@ -123,8 +125,11 @@ export function filterOptions(): FilterOptions {
 }
 
 /** Save playback position. Upserts user state; first open moves unsorted/assigned to in_progress. */
-export function savePosition(videoId: number, positionSec: number, now = new Date()): void {
-  sqlite()
+export function savePosition(videoId: number, positionSec: number, deltaSec = 0, timeZone = "Europe/Istanbul", now = new Date()): void {
+  const db = sqlite();
+  const delta = Math.max(0, Math.min(600, Math.floor(deltaSec)));
+  if (delta > 0) recordStudy(videoId, delta, timeZone, now);
+  db
     .prepare(
       `INSERT INTO user_video_state(video_id, status, position_sec, last_opened_at)
        VALUES(@id, 'in_progress', @pos, @now)
@@ -140,4 +145,21 @@ export function lastOpened(): VideoRow | null {
     .prepare(`${FROM} WHERE u.last_opened_at IS NOT NULL ORDER BY u.last_opened_at DESC LIMIT 1`)
     .get() as Raw | undefined;
   return r ? map(r) : null;
+}
+
+/** Add watched seconds: extends the open session (same video, touched < 2 min ago) or starts a new one; updates daily_activity. */
+function recordStudy(videoId: number, delta: number, timeZone: string, now: Date) {
+  const db = sqlite();
+  const iso = now.toISOString();
+  db.transaction(() => {
+    const open = db
+      .prepare("SELECT id, ended_at FROM study_sessions WHERE video_id=? ORDER BY id DESC LIMIT 1")
+      .get(videoId) as { id: number; ended_at: string | null } | undefined;
+    const fresh = open?.ended_at && now.getTime() - new Date(open.ended_at).getTime() < 120_000;
+    if (open && fresh) db.prepare("UPDATE study_sessions SET seconds=seconds+?, ended_at=? WHERE id=?").run(delta, iso, open.id);
+    else db.prepare("INSERT INTO study_sessions(started_at, ended_at, seconds, video_id, kind) VALUES(?,?,?,?, 'watch')").run(iso, iso, delta, videoId);
+    db.prepare(
+      "INSERT INTO daily_activity(date, seconds) VALUES(?,?) ON CONFLICT(date) DO UPDATE SET seconds = seconds + excluded.seconds",
+    ).run(dayKey(now, timeZone), delta);
+  })();
 }

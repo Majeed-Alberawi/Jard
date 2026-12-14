@@ -35,4 +35,7 @@ export function toQuery(f: VideoFilters): string {
   return sp.toString();
 }
 
-export const positionSchema = z.object({ positionSec: z.number().finite().min(0).max(60 * 60 * 24) });
+export const positionSchema = z.object({
+  positionSec: z.number().finite().min(0).max(60 * 60 * 24),
+  deltaSec: z.number().finite().min(0).max(600).optional(),
+});

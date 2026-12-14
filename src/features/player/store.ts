@@ -9,6 +9,8 @@ interface PlayerState {
   durationSec: number;
   speed: number;
   listenOnly: boolean;
+  /** True once the current video reached its end (drives the quick finish prompt). */
+  ended: boolean;
   /** Registered by the mounted player; lets notes/timestamps seek later. */
   seekFn: ((sec: number) => void) | null;
   set: (p: Partial<PlayerState>) => void;
@@ -22,6 +24,7 @@ export const usePlayer = create<PlayerState>((set, get) => ({
   durationSec: 0,
   speed: 1,
   listenOnly: false,
+  ended: false,
   seekFn: null,
   set: (p) => set(p),
   seek: (sec) => get().seekFn?.(sec),
