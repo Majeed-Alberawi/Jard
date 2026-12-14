@@ -8,7 +8,10 @@ import { getVideo } from "@/server/repo/videos";
 export const dynamic = "force-dynamic";
 
 export async function GET(_: Request, ctx: { params: Promise<{ id: string }> }) {
-  return NextResponse.json(listNotes(Number((await ctx.params).id)));
+  await getCurrentUser();
+  const id = Number((await ctx.params).id);
+  if (!Number.isInteger(id)) return NextResponse.json({ error: "bad_request" }, { status: 400 });
+  return NextResponse.json(listNotes(id));
 }
 
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
