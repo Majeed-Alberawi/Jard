@@ -8,6 +8,6 @@ export const NAV = [
   { href: "/series", label: "السلاسل المركزية", short: "السلاسل", icon: Star, ready: true },
   { href: "/listening", label: "الاستماع", short: "الاستماع", icon: Headphones, ready: true },
   { href: "/books", label: "الكتب", short: "الكتب", icon: BookOpen, ready: true },
-  { href: "/analytics", label: "التحليلات", short: "التحليلات", icon: BarChart3, ready: false },
+  { href: "/analytics", label: "التحليلات", short: "التحليلات", icon: BarChart3, ready: true },
   { href: "/settings", label: "الإعدادات", short: "الإعدادات", icon: Settings, ready: false },
 ] as const;
