@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Clock, Film, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { digits, minutes } from "@/lib/format";
 import { ErrorState, Skeleton } from "@/components/ui/misc";
 import type { Overview } from "@/server/repo/overview";
@@ -39,7 +39,7 @@ export function Landing() {
       ) : (
         <>
           {/* Numbers */}
-          <section aria-label="أرقام عامة" className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-line bg-line md:grid-cols-4">
+          <section aria-label="أرقام عامة" className="grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-line bg-line md:grid-cols-4">
             {[
               [digits(data.totals.videos), "فيديو مفهرس"],
               [minutes(data.totals.minutes), "إجمالي المدة"],
@@ -59,33 +59,28 @@ export function Landing() {
               <h2 id="stages" className="text-3xl font-medium md:text-4xl">ابدأ من المرحلة المناسبة</h2>
               <p className="max-w-md text-muted">كل مرحلة فترة زمنية من القناة، بدروسها ومدتها وما أنجزته فيها.</p>
             </div>
-            <ul className="mx-auto grid w-full max-w-3xl gap-5 sm:grid-cols-2">
+            <ul className="mx-auto grid w-full max-w-[36rem] grid-cols-1 justify-items-center gap-8 sm:grid-cols-2">
               {data.stages.map((s) => {
                 const pct = s.videos ? Math.round((s.done / s.videos) * 100) : 0;
+                const years = s.fromYear === s.toYear ? digits(s.fromYear) : `${digits(s.fromYear)} – ${digits(s.toYear)}`;
                 return (
-                  <li key={s.stage}>
+                  <li key={s.stage} className="w-full max-w-[17rem]">
+                    {/* Book-style card: 12px radius, hairline border, spine shade at the start edge. */}
                     <Link
                       href={`/library?stage=${s.stage}`}
-                      className="group flex h-full flex-col gap-5 rounded-3xl border border-line bg-stage p-5 shadow-soft transition hover:-translate-y-1 hover:shadow-lift"
+                      className="group relative flex aspect-[5/7] flex-col overflow-hidden rounded-[12px] border border-black/[0.06] bg-stage px-5 pb-4 pt-6 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_10px_28px_-12px_rgb(0_0_0/0.18)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_1px_2px_rgb(0_0_0/0.05),0_18px_36px_-12px_rgb(0_0_0/0.26)] dark:border-white/10"
                     >
-                      <div className="grid gap-1">
-                        <span className="text-xs text-faint">المرحلة {digits(s.stage)}</span>
-                        <h3 className="text-xl font-medium">
-                          {s.fromYear === s.toYear ? digits(s.fromYear) : `${digits(s.fromYear)} – ${digits(s.toYear)}`}
-                        </h3>
+                      <span aria-hidden className="absolute inset-y-0 start-0 w-3 bg-gradient-to-l from-transparent to-black/[0.035]" />
+                      <h3 className="text-[1.0625rem] font-medium leading-snug">المرحلة {digits(s.stage)}<br />{years}</h3>
+                      <hr className="my-4 border-line" />
+                      <span className="font-mono text-[10px] tracking-wide text-faint num">{digits(s.videos)} فيديو · {minutes(s.minutes)}</span>
+                      <div className="relative mt-2 grid flex-1 place-items-center overflow-hidden rounded-[8px] bg-gradient-to-br from-primary-100 via-primary-200 to-primary-300 dark:from-primary-900 dark:via-primary-800 dark:to-primary-700">
+                        <span className="font-display text-7xl font-semibold text-white/85 num">{digits(s.stage)}</span>
+                        <div className="absolute inset-x-0 bottom-0 h-1 bg-white/40"><div className="h-full bg-primary-600" style={{ width: `${pct}%` }} /></div>
                       </div>
-                      <div className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-2xl bg-gradient-to-br from-primary-100 via-primary-200 to-primary-300 dark:from-primary-900 dark:via-primary-800 dark:to-primary-700">
-                        <span className="font-display text-8xl font-semibold text-white/80 num">{digits(s.stage)}</span>
-                        <div className="absolute inset-x-0 bottom-0 h-1.5 bg-white/40"><div className="h-full bg-primary-600" style={{ width: `${pct}%` }} /></div>
-                      </div>
-                      <dl className="flex items-center justify-between text-xs text-muted num">
-                        <span className="flex items-center gap-1"><Film className="size-3.5" aria-hidden />{digits(s.videos)}</span>
-                        <span className="flex items-center gap-1"><Clock className="size-3.5" aria-hidden />{minutes(s.minutes)}</span>
-                        <span className="flex items-center gap-1"><Star className="size-3.5" aria-hidden />{digits(s.central)}</span>
-                      </dl>
-                      <span className="flex items-center justify-between border-t border-line pt-3 text-sm">
-                        <span className="text-muted">أُنجز {digits(s.done)} من {digits(s.videos)}</span>
-                        <span className="flex items-center gap-1 text-primary-700 transition group-hover:-translate-x-1 dark:text-primary-300">ادخل المرحلة<ArrowLeft className="size-4" aria-hidden /></span>
+                      <span className="mt-3 flex items-center justify-between font-mono text-[10px] text-faint num">
+                        <span>أُنجز {digits(s.done)}/{digits(s.videos)}</span>
+                        <span className="flex items-center gap-1"><Star className="size-3" aria-hidden />{digits(s.central)}</span>
                       </span>
                     </Link>
                   </li>
@@ -98,11 +93,11 @@ export function Landing() {
           <section aria-labelledby="analyses" className="grid gap-8">
             <h2 id="analyses" className="text-center text-3xl font-medium md:text-4xl">القناة بالأرقام</h2>
             <div className="grid gap-5 md:grid-cols-2">
-              <div className="rounded-3xl border border-line bg-stage p-6">
+              <div className="rounded-[12px] border border-line bg-stage p-6">
                 <h3 className="mb-5 font-medium">الفيديوهات بحسب السنة</h3>
                 <YearBars rows={data.byYear} />
               </div>
-              <div className="rounded-3xl border border-line bg-stage p-6">
+              <div className="rounded-[12px] border border-line bg-stage p-6">
                 <h3 className="mb-5 font-medium">المدة بحسب المسار</h3>
                 <TrackSplit rows={data.byTrack} />
               </div>

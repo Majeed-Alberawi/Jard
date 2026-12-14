@@ -17,7 +17,7 @@ export function Badge({ className, tone = "neutral", ...p }: React.HTMLAttribute
 
 export function EmptyState({ title, hint, action }: { title: string; hint?: string; action?: React.ReactNode }) {
   return (
-    <div className="glass grid place-items-center gap-3 rounded-[24px] px-6 py-16 text-center">
+    <div className="glass grid place-items-center gap-3 rounded-[12px] px-6 py-16 text-center">
       <Inbox className="size-9 text-faint" aria-hidden />
       <p className="font-display text-lg">{title}</p>
       {hint && <p className="max-w-sm text-sm text-muted">{hint}</p>}
@@ -28,7 +28,7 @@ export function EmptyState({ title, hint, action }: { title: string; hint?: stri
 
 export function ErrorState({ onRetry, message = "تعذّر تحميل البيانات." }: { onRetry?: () => void; message?: string }) {
   return (
-    <div role="alert" className="glass grid place-items-center gap-3 rounded-[24px] px-6 py-14 text-center">
+    <div role="alert" className="glass grid place-items-center gap-3 rounded-[12px] px-6 py-14 text-center">
       <AlertCircle className="size-9 text-red-600" aria-hidden />
       <p>{message}</p>
       {onRetry && (

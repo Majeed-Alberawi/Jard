@@ -72,7 +72,7 @@ export function DataTable<T>({
   };
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-line bg-stage shadow-soft">
+    <div className="overflow-hidden rounded-[12px] border border-line bg-stage shadow-soft">
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 md:px-5">
         <div className="min-w-0 flex-1">{toolbar}</div>
         <div className="relative">
@@ -84,7 +84,7 @@ export function DataTable<T>({
             <Columns3 className="size-4" aria-hidden />الأعمدة
           </button>
           {menu && (
-            <div className="absolute end-0 top-12 z-20 grid w-48 gap-1 rounded-2xl border border-line bg-bg p-2 shadow-lift">
+            <div className="absolute end-0 top-12 z-20 grid w-48 gap-1 rounded-[12px] border border-line bg-bg p-2 shadow-lift">
               {columns.filter((c) => !c.alwaysVisible).map((c) => (
                 <label key={c.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-black/5 dark:hover:bg-white/8">
                   <input

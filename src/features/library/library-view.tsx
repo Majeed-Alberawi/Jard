@@ -74,7 +74,7 @@ export function LibraryView() {
         </div>
       </header>
 
-      <div className="grid gap-4 rounded-3xl border border-line bg-stage p-3 md:p-4">
+      <div className="grid gap-4 rounded-[12px] border border-line bg-stage p-3 md:p-4">
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute inset-y-0 start-3 my-auto size-[18px] text-faint" aria-hidden />

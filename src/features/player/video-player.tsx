@@ -168,11 +168,11 @@ export function VideoPlayer({ videoId, youtubeId, title, startSec }: { videoId: 
 
   return (
     <section aria-label="المشغّل" className="grid gap-3">
-      <div className={cn("overflow-hidden rounded-[24px] bg-black shadow-lift transition-[height,opacity] duration-300", listenOnly ? "h-0 opacity-0" : "aspect-video")}>
+      <div className={cn("overflow-hidden rounded-[12px] bg-black shadow-lift transition-[height,opacity] duration-300", listenOnly ? "h-0 opacity-0" : "aspect-video")}>
         <div ref={host} className="size-full [&_iframe]:size-full" />
       </div>
       {error && (
-        <p role="alert" className="glass rounded-2xl p-4 text-sm">
+        <p role="alert" className="glass rounded-[12px] p-4 text-sm">
           تعذّر تحميل مشغّل يوتيوب. تأكد من الاتصال، أو{" "}
           <a className="text-primary-700 underline dark:text-primary-300" href={`https://www.youtube.com/watch?v=${youtubeId}`} target="_blank" rel="noreferrer">
             افتح الفيديو في يوتيوب
@@ -181,13 +181,13 @@ export function VideoPlayer({ videoId, youtubeId, title, startSec }: { videoId: 
         </p>
       )}
       {listenOnly && (
-        <div className="glass grid place-items-center gap-1 rounded-[24px] px-4 py-8 text-center">
+        <div className="glass grid place-items-center gap-1 rounded-[12px] px-4 py-8 text-center">
           <Headphones className="size-8 text-primary-600" aria-hidden />
           <p className="text-sm text-muted">وضع الاستماع فقط — الصوت يعمل والفيديو مخفي</p>
         </div>
       )}
 
-      <div className="glass-strong grid gap-3 rounded-[22px] p-4">
+      <div className="glass-strong grid gap-3 rounded-[12px] p-4">
         <div className="flex items-center gap-3 text-xs text-muted num">
           <span>{clock(positionSec)}</span>
           <input

@@ -14,8 +14,8 @@ export function VideoPage({ id }: { id: number }) {
   if (isLoading)
     return (
       <div className="grid gap-4 lg:grid-cols-[1fr_22rem]" aria-busy="true">
-        <Skeleton className="aspect-video rounded-[24px]" />
-        <Skeleton className="h-80 rounded-[24px]" />
+        <Skeleton className="aspect-video rounded-[12px]" />
+        <Skeleton className="h-80 rounded-[12px]" />
       </div>
     );
   if (isError && String((error as Error)?.message) === "404")
@@ -39,7 +39,7 @@ export function VideoPage({ id }: { id: number }) {
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_22rem]">
         <VideoPlayer key={v.id} videoId={v.id} youtubeId={v.youtubeId} title={v.title} startSec={v.positionSec} />
 
-        <aside className="glass-strong grid gap-4 rounded-[24px] p-5" aria-label="تفاصيل الفيديو">
+        <aside className="glass-strong grid gap-4 rounded-[12px] p-5" aria-label="تفاصيل الفيديو">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
             <Row k="الحالة"><Badge tone="primary">{STATUS_LABELS[v.status]}</Badge></Row>
             <Row k="المسار">{v.track ?? "—"}</Row>
@@ -51,8 +51,8 @@ export function VideoPage({ id }: { id: number }) {
           {v.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">{v.tags.map((t) => <Badge key={t}>{t}</Badge>)}</div>
           )}
-          {v.note && <p className="rounded-2xl bg-black/4 p-3 text-sm leading-relaxed text-muted dark:bg-white/6">{v.note}</p>}
-          <p className="rounded-2xl border border-dashed border-line p-3 text-xs text-faint">
+          {v.note && <p className="rounded-[12px] bg-black/4 p-3 text-sm leading-relaxed text-muted dark:bg-white/6">{v.note}</p>}
+          <p className="rounded-[12px] border border-dashed border-line p-3 text-xs text-faint">
             التقييم والفكرة المحركة والملاحظات المؤرّخة تأتي في المرحلة الثانية.
           </p>
           <a href={v.watchUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-sm text-primary-700 dark:text-primary-300">
