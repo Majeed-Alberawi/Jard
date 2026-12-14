@@ -4,6 +4,7 @@ import { activeDaysFrom, addDays, computeStreaks, dayKey } from "@/lib/stats";
 import type { TodayData, VideoRow } from "@/lib/types";
 import { lastOpened, listVideos } from "./videos";
 import { getSettings } from "./state";
+import { dueCount } from "./review";
 
 const SKIP_TRACK = "تخطّي";
 
@@ -43,11 +44,7 @@ export function today(timeZone: string, now = new Date()): TodayData {
   const heatmap: { date: string; seconds: number }[] = [];
   for (let d = from; d <= todayKey; d = addDays(d, 1)) heatmap.push({ date: d, seconds: bySec.get(d) ?? 0 });
 
-  const reviewsDue = (
-    db
-      .prepare("SELECT count(*) c FROM user_video_state WHERE needs_review=1 AND (next_review_at IS NULL OR next_review_at <= ?)")
-      .get(now.toISOString()) as { c: number }
-  ).c;
+  const reviewsDue = dueCount(timeZone, now);
 
   return {
     timeZone,

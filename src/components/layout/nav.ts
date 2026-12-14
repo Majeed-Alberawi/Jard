@@ -1,8 +1,9 @@
-import { Home, Library, Star, Headphones, BookOpen, BarChart3, Settings, CalendarCheck } from "lucide-react";
+import { Repeat, Home, Library, Star, Headphones, BookOpen, BarChart3, Settings, CalendarCheck } from "lucide-react";
 
 export const NAV = [
   { href: "/", label: "الرئيسية", short: "الرئيسية", icon: Home, ready: true },
   { href: "/today", label: "اليوم", short: "اليوم", icon: CalendarCheck, ready: true },
+  { href: "/review", label: "المراجعة", short: "المراجعة", icon: Repeat, ready: true },
   { href: "/library", label: "المكتبة", short: "المكتبة", icon: Library, ready: true },
   { href: "/series", label: "السلاسل المركزية", short: "السلاسل", icon: Star, ready: true },
   { href: "/listening", label: "الاستماع", short: "الاستماع", icon: Headphones, ready: true },

@@ -42,7 +42,7 @@ export function VideoPlayer({ videoId, youtubeId, title, startSec }: { videoId: 
         host.current.replaceChildren(mount);
         yt.current = new YT.Player(mount, {
           videoId: youtubeId,
-          playerVars: { start: Math.floor(startSec), rel: 0, playsinline: 1, modestbranding: 1, hl: "ar", cc_lang_pref: "ar" },
+          playerVars: { origin: window.location.origin, start: Math.floor(startSec), rel: 0, playsinline: 1, modestbranding: 1, hl: "ar", cc_lang_pref: "ar" },
           events: {
             onReady: (e: { target: YTPlayer }) => {
               e.target.setPlaybackRate(usePlayer.getState().speed);

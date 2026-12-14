@@ -52,7 +52,7 @@ export function AudioDock() {
       host.current.replaceChildren(el);
       yt.current = new YT.Player(el, {
         videoId: cur.youtubeId,
-        playerVars: { start: Math.floor(cur.positionSec), playsinline: 1, controls: 0 },
+        playerVars: { origin: window.location.origin, start: Math.floor(cur.positionSec), playsinline: 1, controls: 0 },
         events: {
           onReady: () => { ready.current = true; loaded.current = cur.id; pos.current = cur.positionSec; setDur(yt.current!.getDuration()); if (useQueue.getState().playing) yt.current!.playVideo(); },
           onStateChange: (e: { data: number }) => {

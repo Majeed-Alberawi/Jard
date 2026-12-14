@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import { AudioDock } from "@/features/listening/audio-dock";
 
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path.startsWith(href));
-const TOP = NAV.filter((n) => ["/", "/today", "/library", "/series", "/listening", "/books"].includes(n.href));
+const TOP = NAV.filter((n) => ["/", "/today", "/review", "/library", "/series", "/listening", "/books"].includes(n.href));
 const BOTTOM = NAV.filter((n) => ["/today", "/library", "/series", "/listening", "/books"].includes(n.href));
 
 function ThemeToggle() {

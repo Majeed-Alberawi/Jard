@@ -82,7 +82,7 @@ function Content({ d }: { d: TodayData }) {
           </div>
           <p className="mt-3 flex items-center gap-2 text-sm text-muted">
             <Repeat className="size-4" aria-hidden />
-            {d.reviewsDue ? <span><b className="num text-fg">{digits(d.reviewsDue)}</b> مراجعة مستحقة اليوم</span> : "لا مراجعات مستحقة"}
+            {d.reviewsDue ? <Link href="/review" className="text-primary-700 underline-offset-2 hover:underline dark:text-primary-300"><b className="num">{digits(d.reviewsDue)}</b> مراجعة مستحقة اليوم</Link> : "لا مراجعات مستحقة"}
           </p>
         </section>
       </div>

@@ -49,6 +49,7 @@ export function useUpdateState(videoId: number) {
       void qc.invalidateQueries({ queryKey: key });
       void qc.invalidateQueries({ queryKey: ["videos"] });
       void qc.invalidateQueries({ queryKey: ["today"] });
+      void qc.invalidateQueries({ queryKey: ["reviews"] });
     },
   });
 }

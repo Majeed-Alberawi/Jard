@@ -1,6 +1,7 @@
 import "server-only";
 import { sqlite } from "@/db/client";
 import { dayKey } from "@/lib/stats";
+import { addDaysISO } from "@/lib/review";
 import type { Note, VideoStatus } from "@/lib/types";
 
 export interface StatePatch {
@@ -46,6 +47,7 @@ export function patchState(videoId: number, patch: StatePatch, timeZone: string,
     }
     if (patch.needsReview === true && patch.status === undefined) sets.push("status = 'to_repeat'");
     if (sets.length) db.prepare(`UPDATE user_video_state SET ${sets.join(", ")} WHERE video_id=@id`).run(params);
+    syncReviewQueue(videoId, patch, now);
   })();
 }
 
@@ -84,4 +86,24 @@ export function setSettings(p: { dailyGoalMin?: number; activeDayMin?: number })
   const up = sqlite().prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value");
   if (p.dailyGoalMin != null) up.run("daily_goal_min", String(p.dailyGoalMin));
   if (p.activeDayMin != null) up.run("active_day_min", String(p.activeDayMin));
+}
+
+/** Keep review_queue in step with the needs-repeat flag and the chosen review date. */
+function syncReviewQueue(videoId: number, patch: StatePatch, now: Date) {
+  const db = sqlite();
+  const open = db.prepare("SELECT id FROM review_queue WHERE video_id=? AND done_at IS NULL").get(videoId) as { id: number } | undefined;
+  if (patch.needsReview === false) {
+    db.prepare("DELETE FROM review_queue WHERE video_id=? AND done_at IS NULL").run(videoId);
+    db.prepare("UPDATE user_video_state SET next_review_at=NULL WHERE video_id=?").run(videoId);
+    return;
+  }
+  const flagged = patch.needsReview === true || (db.prepare("SELECT needs_review n FROM user_video_state WHERE video_id=?").get(videoId) as { n: number }).n === 1;
+  if (!flagged) return;
+  if (!open) {
+    const due = patch.nextReviewAt ?? addDaysISO(now, 1);
+    db.prepare("INSERT INTO review_queue(video_id, due_at, interval_days) VALUES(?,?,1)").run(videoId, due);
+    db.prepare("UPDATE user_video_state SET next_review_at=? WHERE video_id=?").run(due, videoId);
+  } else if (patch.nextReviewAt) {
+    db.prepare("UPDATE review_queue SET due_at=? WHERE id=?").run(patch.nextReviewAt, open.id);
+  }
 }
