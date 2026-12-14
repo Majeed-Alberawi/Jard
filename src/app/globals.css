@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+/* ---------- Tokens ---------- */
+:root {
+  /* Primary #0f8fcf, full scale (500 = brand) */
+  --primary-50: #f0f9ff;
+  --primary-100: #dff1fc;
+  --primary-200: #b8e3f9;
+  --primary-300: #7ccdf3;
+  --primary-400: #3cb2e8;
+  --primary-500: #0f8fcf;
+  --primary-600: #0a72ab;
+  --primary-700: #0b5b8a;
+  --primary-800: #0f4c70;
+  --primary-900: #113f5d;
+  --primary-950: #0b2840;
+
+  /* Warm neutrals (Claude-like paper) */
+  --bg: #f6f3ee;
+  --bg-raised: #fbf9f6;
+  --fg: #26231f;
+  --fg-muted: #6b655c;
+  --fg-faint: #8f887d;
+  --glass: rgb(255 255 255 / 0.62);
+  --glass-strong: rgb(255 255 255 / 0.82);
+  --border: rgb(60 50 30 / 0.1);
+  --ring: var(--primary-500);
+  --shadow-soft: 0 1px 2px rgb(40 30 10 / 0.04), 0 8px 24px -8px rgb(40 30 10 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(40 30 10 / 0.05), 0 20px 48px -12px rgb(40 30 10 / 0.2);
+  --glow-a: rgb(15 143 207 / 0.16);
+  --glow-b: rgb(124 205 243 / 0.18);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #1b1a18;
+  --bg-raised: #232220;
+  --fg: #efebe4;
+  --fg-muted: #a8a196;
+  --fg-faint: #7f796f;
+  --glass: rgb(44 42 38 / 0.6);
+  --glass-strong: rgb(44 42 38 / 0.85);
+  --border: rgb(255 245 225 / 0.1);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 20px 48px -12px rgb(0 0 0 / 0.65);
+  --glow-a: rgb(15 143 207 / 0.18);
+  --glow-b: rgb(11 91 138 / 0.22);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-primary-50: var(--primary-50);
+  --color-primary-100: var(--primary-100);
+  --color-primary-200: var(--primary-200);
+  --color-primary-300: var(--primary-300);
+  --color-primary-400: var(--primary-400);
+  --color-primary-500: var(--primary-500);
+  --color-primary-600: var(--primary-600);
+  --color-primary-700: var(--primary-700);
+  --color-primary-800: var(--primary-800);
+  --color-primary-900: var(--primary-900);
+  --color-primary-950: var(--primary-950);
+  --color-bg: var(--bg);
+  --color-raised: var(--bg-raised);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-faint: var(--fg-faint);
+  --color-glass: var(--glass);
+  --color-glass-strong: var(--glass-strong);
+  --color-line: var(--border);
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-readex), var(--font-plex), ui-sans-serif, sans-serif;
+  --radius-card: 20px;
+  --radius-sheet: 24px;
+  --shadow-soft: var(--shadow-soft);
+  --shadow-lift: var(--shadow-lift);
+}
+
+/* ---------- Base ---------- */
+html {
+  background: var(--bg);
+}
+body {
+  min-height: 100dvh;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(60rem 36rem at 85% -10%, var(--glow-a), transparent 70%),
+    radial-gradient(48rem 32rem at 0% 20%, var(--glow-b), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+::selection {
+  background: var(--primary-200);
+  color: var(--primary-950);
+}
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Glass surfaces ---------- */
+@utility glass {
+  background: var(--glass);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
+}
+@utility glass-strong {
+  background: var(--glass-strong);
+  backdrop-filter: blur(32px) saturate(1.8);
+  -webkit-backdrop-filter: blur(32px) saturate(1.8);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lift);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

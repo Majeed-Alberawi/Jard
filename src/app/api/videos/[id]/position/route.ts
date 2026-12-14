@@ -1,0 +1,17 @@
+import { NextResponse } from "next/server";
+import { positionSchema } from "@/lib/api";
+import { getCurrentUser } from "@/server/user";
+import { getVideo, savePosition } from "@/server/repo/videos";
+
+export const dynamic = "force-dynamic";
+
+// POST (not PUT) so navigator.sendBeacon can flush on tab close.
+export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  await getCurrentUser();
+  const id = Number((await ctx.params).id);
+  const body = positionSchema.safeParse(await req.json().catch(() => null));
+  if (!Number.isInteger(id) || !body.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
+  if (!getVideo(id)) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  savePosition(id, body.data.positionSec);
+  return NextResponse.json({ ok: true });
+}
