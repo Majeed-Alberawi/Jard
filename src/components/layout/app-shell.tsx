@@ -6,10 +6,11 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { NAV } from "./nav";
 import { cn } from "@/lib/cn";
+import { AudioDock } from "@/features/listening/audio-dock";
 
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 const TOP = NAV.filter((n) => ["/", "/today", "/library", "/series", "/listening", "/books"].includes(n.href));
-const BOTTOM = NAV.filter((n) => ["/", "/today", "/library", "/listening"].includes(n.href));
+const BOTTOM = NAV.filter((n) => ["/today", "/library", "/series", "/listening", "/books"].includes(n.href));
 
 function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -71,6 +72,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Logo />
         <ThemeToggle />
       </div>
+
+      <AudioDock />
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-32 pt-6 md:px-8 md:pb-16 md:pt-10">{children}</main>
 

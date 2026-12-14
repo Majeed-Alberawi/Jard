@@ -86,3 +86,34 @@ export interface TodayData {
   last: VideoRow | null;
   next: VideoRow | null;
 }
+
+export interface SeriesCard {
+  id: number;
+  title: string;
+  category: string | null;
+  track: string | null;
+  playlistUrl: string | null;
+  totalVideos: number | null; // per the channel's playlist
+  indexed: number; // videos present in this inventory
+  done: number;
+  order: number; // suggested starting order (1-based)
+  note: string | null;
+  books: { id: number; title: string }[];
+}
+
+export interface SeriesDetail extends SeriesCard {
+  episodes: VideoRow[]; // teaching order
+}
+
+export interface BookItem {
+  id: number;
+  group: string | null;
+  readOrder: number | null;
+  title: string;
+  howToRead: string | null;
+  note: string | null;
+  series: { id: number; title: string }[];
+  pagesRead: number;
+  totalPages: number | null;
+  status: string;
+}
