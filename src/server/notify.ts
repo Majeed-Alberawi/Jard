@@ -59,7 +59,7 @@ export async function sendEmail(
       from: process.env.RESEND_FROM ?? "Jard <onboarding@resend.dev>",
       to: [to],
       subject: m.title,
-      html: `<div dir="rtl" style="font-family:sans-serif"><h2>${esc(m.title)}</h2><p>${esc(m.body)}</p><p><a href="${esc(origin + m.url)}">افتح الجرد</a></p></div>`,
+      html: `<div dir="rtl" style="font-family:sans-serif"><h2>${esc(m.title)}</h2><p>${esc(m.body)}</p>${appUrl ? `<p><a href="${esc(appUrl.replace(/\/$/, "") + m.url)}">افتح الجرد</a></p>` : ""}</div>`,
     }),
   });
   if (!res.ok) throw new Error(`resend_${res.status}`);

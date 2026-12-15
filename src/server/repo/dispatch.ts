@@ -54,7 +54,7 @@ export async function dispatchDue(
       } else {
         const to = getReminderEmail();
         if (!to) throw new Error("no_email");
-        await sendEmail(to, msg, origin);
+        await sendEmail(to, msg, appUrl);
       }
       markSent(r.id, date);
       out.push({ id: r.id, kind: r.kind, channel: r.channel, status: "sent" });
