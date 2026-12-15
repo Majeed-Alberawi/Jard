@@ -42,10 +42,11 @@ export async function sendPush(m: Message): Promise<number> {
 }
 
 /** Email through Resend's HTTP API (no SDK). */
+/** `appUrl` must come from configuration (APP_URL), never from request headers; without it the email has no link. */
 export async function sendEmail(
   to: string,
   m: Message,
-  origin: string,
+  appUrl: string | null,
 ): Promise<void> {
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new Error("email_not_configured");

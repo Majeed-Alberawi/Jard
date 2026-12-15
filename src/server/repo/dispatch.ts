@@ -16,7 +16,7 @@ export interface DispatchResult {
 /** Called by the scheduler (cron) every few minutes. Sends each due reminder at most once per local day. */
 export async function dispatchDue(
   timeZone: string,
-  origin: string,
+  appUrl: string | null,
   now = new Date(),
 ): Promise<DispatchResult[]> {
   const out: DispatchResult[] = [];
