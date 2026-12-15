@@ -1,0 +1,66 @@
+import "server-only";
+import { sqlite } from "@/db/client";
+import type { Channel, ReminderKind } from "@/lib/reminders";
+
+export interface Reminder {
+  id: number;
+  kind: ReminderKind;
+  timeLocal: string;
+  daysMask: number;
+  channel: Channel;
+  enabled: boolean;
+}
+
+const map = (r: Record<string, unknown>): Reminder => ({
+  id: r.id as number,
+  kind: r.kind as ReminderKind,
+  timeLocal: r.time_local as string,
+  daysMask: r.days_mask as number,
+  channel: r.channel as Channel,
+  enabled: !!r.enabled,
+});
+
+export const listReminders = (): Reminder[] =>
+  (sqlite().prepare("SELECT * FROM reminders ORDER BY time_local, id").all() as Record<string, unknown>[]).map(map);
+
+export function createReminder(p: Omit<Reminder, "id">): Reminder {
+  const r = sqlite()
+    .prepare("INSERT INTO reminders(kind, time_local, days_mask, channel, enabled) VALUES(?,?,?,?,?)")
+    .run(p.kind, p.timeLocal, p.daysMask, p.channel, p.enabled ? 1 : 0);
+  return map(sqlite().prepare("SELECT * FROM reminders WHERE id=?").get(r.lastInsertRowid) as Record<string, unknown>);
+}
+
+export function updateReminder(id: number, p: Partial<Omit<Reminder, "id">>): boolean {
+  const cols: Record<string, string> = { kind: "kind", timeLocal: "time_local", daysMask: "days_mask", channel: "channel", enabled: "enabled" };
+  const sets: string[] = [];
+  const vals: unknown[] = [];
+  for (const [k, v] of Object.entries(p)) {
+    if (v === undefined || !cols[k]) continue;
+    sets.push(`${cols[k]}=?`);
+    vals.push(typeof v === "boolean" ? (v ? 1 : 0) : v);
+  }
+  if (!sets.length) return true;
+  return sqlite().prepare(`UPDATE reminders SET ${sets.join(", ")} WHERE id=?`).run(...vals, id).changes > 0;
+}
+
+export const deleteReminder = (id: number) => sqlite().prepare("DELETE FROM reminders WHERE id=?").run(id).changes > 0;
+
+// --- "already sent today" markers (kept in settings to avoid a schema change)
+const sentKey = (id: number) => `reminder_sent_${id}`;
+export function lastSent(id: number): string | null {
+  const r = sqlite().prepare("SELECT value FROM settings WHERE key=?").get(sentKey(id)) as { value: string } | undefined;
+  return r?.value ?? null;
+}
+export function markSent(id: number, date: string) {
+  sqlite().prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(sentKey(id), date);
+}
+
+// --- push subscriptions
+export interface PushSub { endpoint: string; p256dh: string; auth: string }
+export const listSubs = (): PushSub[] => sqlite().prepare("SELECT endpoint, p256dh, auth FROM push_subscriptions").all() as PushSub[];
+export function saveSub(s: PushSub, now = new Date()) {
+  sqlite()
+    .prepare("INSERT INTO push_subscriptions(endpoint,p256dh,auth,created_at) VALUES(?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET p256dh=excluded.p256dh, auth=excluded.auth")
+    .run(s.endpoint, s.p256dh, s.auth, now.toISOString());
+}
+export const removeSub = (endpoint: string) => sqlite().prepare("DELETE FROM push_subscriptions WHERE endpoint=?").run(endpoint).changes > 0;

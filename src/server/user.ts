@@ -1,4 +1,5 @@
 import "server-only";
+import { getTimeZoneSetting } from "./repo/state";
 
 export interface CurrentUser {
   id: number;
@@ -10,5 +11,5 @@ export interface CurrentUser {
  * so Auth.js can replace the body later (read the session, return its user id).
  */
 export async function getCurrentUser(): Promise<CurrentUser> {
-  return { id: 1, timeZone: process.env.JARD_TZ ?? "Europe/Istanbul" };
+  return { id: 1, timeZone: getTimeZoneSetting() ?? process.env.JARD_TZ ?? "Europe/Istanbul" };
 }

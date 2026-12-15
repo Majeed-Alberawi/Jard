@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic, Readex_Pro } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { PwaRegister } from "@/components/pwa-register";
 import { AppShell } from "@/components/layout/app-shell";
 
 const plex = IBM_Plex_Sans_Arabic({
@@ -18,6 +19,9 @@ const readex = Readex_Pro({
 });
 
 export const metadata: Metadata = {
+  applicationName: "الجرد",
+  appleWebApp: { capable: true, title: "الجرد", statusBarStyle: "default" },
+  icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
   title: { default: "الجرد", template: "%s · الجرد" },
   description: "جرد قنوات يوتيوب: مشاهدة واستماع وملاحظات ومتابعة.",
 };
@@ -34,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ar" dir="rtl" className={`${plex.variable} ${readex.variable}`} suppressHydrationWarning>
       <body>
         <Providers>
+          <PwaRegister />
           <AppShell>{children}</AppShell>
         </Providers>
       </body>

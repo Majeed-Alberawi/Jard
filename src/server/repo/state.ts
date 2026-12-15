@@ -82,10 +82,20 @@ export function getSettings(): { dailyGoalMin: number; activeDayMin: number } {
   return { dailyGoalMin: Number(m.daily_goal_min ?? 30), activeDayMin: Number(m.active_day_min ?? 5) };
 }
 
-export function setSettings(p: { dailyGoalMin?: number; activeDayMin?: number }) {
+export const getRaw = (key: string): string | null =>
+  (sqlite().prepare("SELECT value FROM settings WHERE key=?").get(key) as { value: string } | undefined)?.value ?? null;
+export const getReminderEmail = () => getRaw("reminder_email");
+export const getTimeZoneSetting = () => getRaw("time_zone");
+
+export function setSettings(p: { dailyGoalMin?: number; activeDayMin?: number; timeZone?: string; reminderEmail?: string | null }) {
   const up = sqlite().prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value");
   if (p.dailyGoalMin != null) up.run("daily_goal_min", String(p.dailyGoalMin));
   if (p.activeDayMin != null) up.run("active_day_min", String(p.activeDayMin));
+  if (p.timeZone) up.run("time_zone", p.timeZone);
+  if (p.reminderEmail !== undefined) {
+    if (p.reminderEmail) up.run("reminder_email", p.reminderEmail);
+    else sqlite().prepare("DELETE FROM settings WHERE key='reminder_email'").run();
+  }
 }
 
 /** Keep review_queue in step with the needs-repeat flag and the chosen review date. */

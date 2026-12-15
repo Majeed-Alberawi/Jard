@@ -2,13 +2,13 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/server/user";
 import { isSameOriginJson } from "@/server/same-origin";
 import { settingsSchema } from "@/lib/api-schemas";
-import { getSettings, setSettings } from "@/server/repo/state";
+import { getReminderEmail, getSettings, setSettings } from "@/server/repo/state";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   const user = await getCurrentUser();
-  return NextResponse.json({ ...getSettings(), timeZone: user.timeZone });
+  return NextResponse.json({ ...getSettings(), timeZone: user.timeZone, reminderEmail: getReminderEmail() });
 }
 
 export async function PUT(req: Request) {
@@ -17,5 +17,6 @@ export async function PUT(req: Request) {
   const p = settingsSchema.safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
   setSettings(p.data);
-  return NextResponse.json(getSettings());
+  const user = await getCurrentUser();
+  return NextResponse.json({ ...getSettings(), timeZone: user.timeZone, reminderEmail: getReminderEmail() });
 }

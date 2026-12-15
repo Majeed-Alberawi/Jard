@@ -9,5 +9,5 @@ export const NAV = [
   { href: "/listening", label: "الاستماع", short: "الاستماع", icon: Headphones, ready: true },
   { href: "/books", label: "الكتب", short: "الكتب", icon: BookOpen, ready: true },
   { href: "/analytics", label: "التحليلات", short: "التحليلات", icon: BarChart3, ready: true },
-  { href: "/settings", label: "الإعدادات", short: "الإعدادات", icon: Settings, ready: false },
+  { href: "/settings", label: "الإعدادات", short: "الإعدادات", icon: Settings, ready: true },
 ] as const;
