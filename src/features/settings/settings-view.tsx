@@ -7,6 +7,7 @@ import { ALL_DAYS, KIND_LABELS, hasDay, toggleDay, type Channel, type ReminderKi
 import { digits } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { ErrorState, Skeleton } from "@/components/ui/misc";
+import { AppearanceSection, DataSection } from "./data-section";
 import type { Reminder } from "@/server/repo/reminders";
 
 const J = { "Content-Type": "application/json" };
@@ -69,6 +70,8 @@ export function SettingsView() {
 
       <Notifications s={s.data} p={p.data} onEmail={(e) => save.mutate({ reminderEmail: e })} onChanged={() => qc.invalidateQueries({ queryKey: ["push-info"] })} />
       <Reminders />
+      <AppearanceSection />
+      <DataSection />
     </div>
   );
 }

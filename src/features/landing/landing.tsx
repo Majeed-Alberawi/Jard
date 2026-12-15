@@ -112,15 +112,15 @@ export function Landing() {
 function YearBars({ rows }: { rows: Overview["byYear"] }) {
   const max = Math.max(1, ...rows.map((r) => r.videos));
   return (
-    <ul className="flex h-48 items-end gap-2" role="img" aria-label="عدد الفيديوهات لكل سنة">
+    <div className="flex h-48 items-end gap-2" role="img" aria-label="عدد الفيديوهات لكل سنة">
       {rows.map((r) => (
-        <li key={r.year} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
+        <div key={r.year} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
           <span className="text-[11px] text-muted num">{digits(r.videos)}</span>
           <div className="w-full rounded-t-lg bg-primary-500/80 transition-all" style={{ height: `${(r.videos / max) * 80}%`, minHeight: 4 }} />
           <span className="text-[11px] text-faint num">{digits(String(r.year).slice(2))}</span>
-        </li>
+        </div>
       ))}
-    </ul>
+    </div>
   );
 }
 

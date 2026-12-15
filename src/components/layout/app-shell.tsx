@@ -6,6 +6,8 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { NAV } from "./nav";
 import { cn } from "@/lib/cn";
+import { CommandPalette, OPEN_PALETTE_EVENT } from "@/components/command/command-palette";
+import { Search } from "lucide-react";
 import { AudioDock } from "@/features/listening/audio-dock";
 
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path.startsWith(href));
@@ -41,6 +43,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   return (
     <div className="min-h-dvh">
+      <a href="#main" className="sr-only z-[100] rounded-lg bg-fg px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:start-3 focus:top-3">انتقل إلى المحتوى</a>
       {/* Top header: desktop only. Wordmark at start; floating glass pills at end (like the reference). */}
       <header className="sticky top-0 z-40 hidden md:block">
         <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between px-8">
@@ -61,6 +64,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 );
               })}
             </nav>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
+              aria-label="بحث وأوامر (Ctrl+K)"
+              className={cn("flex h-[2.625rem] items-center gap-2 rounded-[12px] px-3 text-sm text-muted transition hover:text-fg", pill)}
+            >
+              <Search className="size-4" aria-hidden />
+              <kbd className="text-[11px]" dir="ltr">Ctrl K</kbd>
+            </button>
             <div className={cn("rounded-[12px] p-1", pill)}><ThemeToggle /></div>
             <Link href="/today" className="rounded-[12px] bg-white px-4 py-2.5 text-sm font-medium text-fg shadow-[0_1px_3px_rgb(0_0_0/0.12)] transition hover:bg-white/80 dark:bg-fg dark:text-bg">ابدأ اليوم</Link>
           </div>
@@ -70,12 +82,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile: slim top bar (logo + theme) and the header moves to the bottom. */}
       <div className="flex items-center justify-between px-4 pt-4 md:hidden">
         <Logo />
-        <ThemeToggle />
+        <div className="flex items-center">
+          <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))} aria-label="بحث وأوامر" className="grid size-9 place-items-center rounded-full text-muted hover:bg-black/5">
+            <Search className="size-[18px]" aria-hidden />
+          </button>
+          <ThemeToggle />
+        </div>
       </div>
 
+      <CommandPalette />
       <AudioDock />
 
-      <main className="mx-auto w-full max-w-6xl px-4 pb-32 pt-6 md:px-8 md:pb-16 md:pt-10">{children}</main>
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-32 pt-6 md:px-8 md:pb-16 md:pt-10">{children}</main>
 
       <nav aria-label="التنقل السفلي" className={cn("fixed inset-x-3 bottom-3 z-40 rounded-[16px] md:hidden", pill, "bg-white/75")}>
         <ul className="mx-auto flex max-w-md items-stretch justify-around px-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] pt-1.5">

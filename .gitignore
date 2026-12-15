@@ -45,3 +45,7 @@ next-env.d.ts
 /data/*.db-*
 .gstack/
 !.env.example
+/test-results/
+/playwright-report/
+/.next-e2e/
+/data/e2e.db*

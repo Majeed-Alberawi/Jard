@@ -21,7 +21,7 @@
   --stage: #fafbf8;
   --fg: #26231f;
   --fg-muted: #6b655c;
-  --fg-faint: #8f887d;
+  --fg-faint: #6c655a;
   --glass: rgb(255 255 255 / 0.7);
   --glass-strong: rgb(255 255 255 / 0.82);
   --border: rgb(60 50 30 / 0.09);
@@ -38,7 +38,7 @@
   --bg-raised: #232220;
   --fg: #efebe4;
   --fg-muted: #a8a196;
-  --fg-faint: #7f796f;
+  --fg-faint: #99938a;
   --stage: #232220;
   --glass: rgb(44 42 38 / 0.6);
   --glass-strong: rgb(44 42 38 / 0.85);

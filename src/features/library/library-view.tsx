@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 import { Badge, EmptyState, ErrorState, Skeleton } from "@/components/ui/misc";
 import { DataTable, type Column } from "@/components/data-table/data-table";
 import { useFilterOptions, useVideos } from "./queries";
+import { SavedViews } from "./saved-views";
 
 const STATUS_TONE: Record<VideoStatus, "neutral" | "primary" | "amber" | "green"> = {
   unsorted: "neutral",
@@ -73,6 +74,8 @@ export function LibraryView() {
           </p>
         </div>
       </header>
+
+      <SavedViews current={toQuery(filters)} onApply={(qs) => { setQ(new URLSearchParams(qs).get("q") ?? ""); router.replace(qs ? `${path}?${qs}` : path, { scroll: false }); }} />
 
       <div className="grid gap-4 rounded-[12px] border border-line bg-stage p-3 md:p-4">
         <div className="flex gap-2">
