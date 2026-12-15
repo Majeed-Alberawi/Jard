@@ -1,5 +1,6 @@
 import "server-only";
 import * as webpush from "web-push";
+import { isAllowedPushEndpoint } from "@/lib/push-endpoints";
 import { listSubs, removeSub } from "./repo/reminders";
 
 export interface Message {
@@ -23,6 +24,7 @@ export async function sendPush(m: Message): Promise<number> {
   let ok = 0;
   await Promise.all(
     listSubs().map(async (s) => {
+      if (!isAllowedPushEndpoint(s.endpoint)) { removeSub(s.endpoint); return; } // legacy/untrusted row: never contact it
       try {
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },

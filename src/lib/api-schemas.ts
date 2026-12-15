@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isAllowedPushEndpoint } from "./push-endpoints";
 
 export const statePatchSchema = z
   .object({
@@ -38,6 +39,6 @@ export const reminderSchema = z.object({
 export const reminderPatchSchema = reminderSchema.partial().strict();
 
 export const subscribeSchema = z.object({
-  endpoint: z.string().url().max(1000),
+  endpoint: z.string().url().max(1000).refine(isAllowedPushEndpoint, "unsupported push service"),
   keys: z.object({ p256dh: z.string().min(10).max(300), auth: z.string().min(10).max(100) }),
 });
