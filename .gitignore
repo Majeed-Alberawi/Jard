@@ -54,3 +54,4 @@ next-env.d.ts
 /data/backups/
 /channel_inventory_1.db
 /data_1.json
+/.next-*/
