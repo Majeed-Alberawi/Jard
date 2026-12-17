@@ -21,7 +21,7 @@ export async function POST(req: Request) {
       const n = await sendPush(msg);
       return n > 0 ? NextResponse.json({ ok: true, delivered: n }) : NextResponse.json({ error: "no_devices" }, { status: 409 });
     }
-    const to = getReminderEmail();
+    const to = (await getReminderEmail());
     if (!to) return NextResponse.json({ error: "no_email" }, { status: 409 });
     await sendEmail(to, msg, process.env.APP_URL ?? null);
     return NextResponse.json({ ok: true });

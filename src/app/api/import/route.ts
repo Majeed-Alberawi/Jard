@@ -25,7 +25,7 @@ export async function POST(req: Request) {
     const detail = p.error.issues.slice(0, 3).map((i) => `${i.path.join(".")}: ${i.message}`);
     return NextResponse.json({ error: "invalid_backup", detail }, { status: 400 });
   }
-  const previous = exportAll(); // returned so the client can offer an undo download
-  const counts = importAll(p.data);
+  const previous = (await exportAll()); // returned so the client can offer an undo download
+  const counts = (await importAll(p.data));
   return NextResponse.json({ ok: true, counts, previous });
 }

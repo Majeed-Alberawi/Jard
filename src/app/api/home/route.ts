@@ -3,6 +3,6 @@ import { lastOpened } from "@/server/repo/videos";
 
 export const dynamic = "force-dynamic";
 
-export function GET() {
-  return NextResponse.json({ last: lastOpened() });
+export async function GET() {
+  return NextResponse.json({ last: (await lastOpened()) });
 }

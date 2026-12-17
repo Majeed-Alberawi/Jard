@@ -20,7 +20,7 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
   const id = Number((await ctx.params).id);
   const p = schema.safeParse(await req.json().catch(() => null));
   if (!Number.isInteger(id) || !p.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
-  if (!bookExists(id)) return NextResponse.json({ error: "not_found" }, { status: 404 });
-  setBookProgress(id, p.data);
+  if (!(await bookExists(id))) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  (await setBookProgress(id, p.data));
   return NextResponse.json({ ok: true });
 }

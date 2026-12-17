@@ -10,6 +10,6 @@ export async function GET() {
   return NextResponse.json({
     publicKey: pushConfigured() ? process.env.VAPID_PUBLIC_KEY : null,
     emailConfigured: emailConfigured(),
-    devices: listSubs().length,
+    devices: (await listSubs()).length,
   });
 }

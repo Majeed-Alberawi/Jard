@@ -16,8 +16,8 @@ export async function GET(req: NextRequest) {
         "Cache-Control": "no-store",
       },
     });
-  if (kind === "json") return send(JSON.stringify(exportAll(), null, 1), "application/json; charset=utf-8", `jard-backup-${stamp}.json`);
-  if (kind === "videos") return send(videosCsv(), "text/csv; charset=utf-8", `jard-videos-${stamp}.csv`);
-  if (kind === "notes") return send(notesCsv(), "text/csv; charset=utf-8", `jard-notes-${stamp}.csv`);
+  if (kind === "json") return send(JSON.stringify((await exportAll()), null, 1), "application/json; charset=utf-8", `jard-backup-${stamp}.json`);
+  if (kind === "videos") return send((await videosCsv()), "text/csv; charset=utf-8", `jard-videos-${stamp}.csv`);
+  if (kind === "notes") return send((await notesCsv()), "text/csv; charset=utf-8", `jard-notes-${stamp}.csv`);
   return NextResponse.json({ error: "bad_request" }, { status: 400 });
 }

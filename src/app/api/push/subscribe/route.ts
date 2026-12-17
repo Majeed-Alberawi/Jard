@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   await getCurrentUser();
   const p = subscribeSchema.safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
-  saveSub({ endpoint: p.data.endpoint, p256dh: p.data.keys.p256dh, auth: p.data.keys.auth });
+  (await saveSub({ endpoint: p.data.endpoint, p256dh: p.data.keys.p256dh, auth: p.data.keys.auth }));
   return NextResponse.json({ ok: true }, { status: 201 });
 }
 
@@ -21,6 +21,6 @@ export async function DELETE(req: Request) {
   await getCurrentUser();
   const p = z.object({ endpoint: z.string().url() }).safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
-  removeSub(p.data.endpoint);
+  (await removeSub(p.data.endpoint));
   return NextResponse.json({ ok: true });
 }

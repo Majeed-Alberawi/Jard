@@ -6,5 +6,5 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const user = await getCurrentUser();
-  return NextResponse.json(today(user.timeZone));
+  return NextResponse.json((await today(user.timeZone)));
 }

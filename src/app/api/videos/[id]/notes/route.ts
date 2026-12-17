@@ -11,7 +11,7 @@ export async function GET(_: Request, ctx: { params: Promise<{ id: string }> }) 
   await getCurrentUser();
   const id = Number((await ctx.params).id);
   if (!Number.isInteger(id)) return NextResponse.json({ error: "bad_request" }, { status: 400 });
-  return NextResponse.json(listNotes(id));
+  return NextResponse.json((await listNotes(id)));
 }
 
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -20,6 +20,6 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const id = Number((await ctx.params).id);
   const body = noteSchema.safeParse(await req.json().catch(() => null));
   if (!Number.isInteger(id) || !body.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
-  if (!getVideo(id)) return NextResponse.json({ error: "not_found" }, { status: 404 });
-  return NextResponse.json(addNote(id, body.data.body, body.data.timestampSec ?? null), { status: 201 });
+  if (!(await getVideo(id))) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  return NextResponse.json((await addNote(id, body.data.body, body.data.timestampSec ?? null)), { status: 201 });
 }

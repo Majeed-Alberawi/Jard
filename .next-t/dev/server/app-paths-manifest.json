@@ -1,0 +1,8 @@
+{
+  "/api/analytics/route": "app/api/analytics/route.js",
+  "/api/overview/route": "app/api/overview/route.js",
+  "/api/series/route": "app/api/series/route.js",
+  "/api/today/route": "app/api/today/route.js",
+  "/api/videos/[id]/route": "app/api/videos/[id]/route.js",
+  "/api/videos/route": "app/api/videos/route.js"
+}

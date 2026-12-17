@@ -10,7 +10,7 @@ const schema = z.object({ name: z.string().trim().min(1).max(60), query: z.strin
 
 export async function GET() {
   await getCurrentUser();
-  return NextResponse.json(listViews());
+  return NextResponse.json((await listViews()));
 }
 
 export async function POST(req: Request) {
@@ -24,5 +24,5 @@ export async function POST(req: Request) {
     if (v) raw[k] = v;
   });
   const f = filtersSchema.safeParse(raw);
-  return NextResponse.json(createView(p.data.name, f.success ? toQuery(f.data) : ""), { status: 201 });
+  return NextResponse.json((await createView(p.data.name, f.success ? toQuery(f.data) : "")), { status: 201 });
 }

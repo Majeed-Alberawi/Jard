@@ -52,7 +52,7 @@ export function ftsQuery(q: string): string | null {
   return tokens.map((t) => `"${t}"*`).join(" ");
 }
 
-export function listVideos(f: VideoFilters): VideoRow[] {
+export async function listVideos(f: VideoFilters): Promise<VideoRow[]> {
   const where: string[] = [];
   const params: Record<string, unknown> = {};
   const fts = f.q ? ftsQuery(f.q) : null;
@@ -81,22 +81,22 @@ export function listVideos(f: VideoFilters): VideoRow[] {
   // Base order: chronological, oldest first; then series episode order; then id.
   const sql = `${FROM} ${where.length ? "WHERE " + where.join(" AND ") : ""}
     ORDER BY v.approx_year ASC, v.series_id ASC, v.episode_label ASC, v.id ASC`;
-  return (sqlite().prepare(sql).all(params) as Raw[]).map(map);
+  return ((await sqlite().prepare(sql).all(params)) as Raw[]).map(map);
 }
 
-export function getVideo(id: number): VideoDetail | null {
+export async function getVideo(id: number): Promise<VideoDetail | null> {
   const db = sqlite();
-  const r = db.prepare(`${FROM} WHERE v.id = ?`).get(id) as Raw | undefined;
+  const r = (await db.prepare(`${FROM} WHERE v.id = ?`).get(id)) as Raw | undefined;
   if (!r) return null;
-  const tags = db
+  const tags = (await db
     .prepare("SELECT g.name FROM video_tags vt JOIN tags g ON g.id = vt.tag_id WHERE vt.video_id = ?")
-    .all(id) as { name: string }[];
+    .all(id)) as { name: string }[];
   // Neighbours in the same chronological ordering used by the library.
-  const ids = (db
+  const ids = ((await db
     .prepare("SELECT id FROM videos ORDER BY approx_year ASC, series_id ASC, episode_label ASC, id ASC")
-    .all() as { id: number }[]).map((x) => x.id);
+    .all()) as { id: number }[]).map((x) => x.id);
   const idx = ids.indexOf(id);
-  const watch = db.prepare("SELECT watch_url FROM videos WHERE id = ?").get(id) as { watch_url: string };
+  const watch = (await db.prepare("SELECT watch_url FROM videos WHERE id = ?").get(id)) as { watch_url: string };
   return {
     ...map(r),
     watchUrl: watch.watch_url,
@@ -109,30 +109,30 @@ export function getVideo(id: number): VideoDetail | null {
   };
 }
 
-export function filterOptions(): FilterOptions {
+export async function filterOptions(): Promise<FilterOptions> {
   const db = sqlite();
   return {
-    tracks: db.prepare("SELECT id, name FROM tracks ORDER BY sort_order").all() as FilterOptions["tracks"],
+    tracks: (await db.prepare("SELECT id, name FROM tracks ORDER BY sort_order").all()) as unknown as FilterOptions["tracks"],
     series: (
-      db
+      (await db
         .prepare(
           "SELECT id, title, is_central FROM series WHERE id IN (SELECT DISTINCT series_id FROM videos WHERE series_id IS NOT NULL) ORDER BY is_central DESC, title",
         )
-        .all() as { id: number; title: string; is_central: number }[]
+        .all()) as { id: number; title: string; is_central: number }[]
     ).map((s) => ({ id: s.id, title: s.title, isCentral: !!s.is_central })),
     years: (
-      db.prepare("SELECT DISTINCT approx_year y FROM videos WHERE approx_year IS NOT NULL ORDER BY y").all() as { y: number }[]
+      (await db.prepare("SELECT DISTINCT approx_year y FROM videos WHERE approx_year IS NOT NULL ORDER BY y").all()) as { y: number }[]
     ).map((r) => r.y),
-    tags: db.prepare("SELECT id, name FROM tags ORDER BY name").all() as FilterOptions["tags"],
+    tags: (await db.prepare("SELECT id, name FROM tags ORDER BY name").all()) as unknown as FilterOptions["tags"],
   };
 }
 
 /** Save playback position. Upserts user state; first open moves unsorted/assigned to in_progress. */
-export function savePosition(videoId: number, positionSec: number, deltaSec = 0, timeZone = "Europe/Istanbul", now = new Date()): void {
+export async function savePosition(videoId: number, positionSec: number, deltaSec = 0, timeZone = "Europe/Istanbul", now = new Date()): Promise<void> {
   const db = sqlite();
   const delta = Math.max(0, Math.min(600, Math.floor(deltaSec)));
-  if (delta > 0) recordStudy(videoId, delta, timeZone, now);
-  db
+  if (delta > 0) await recordStudy(videoId, delta, timeZone, now);
+  await db
     .prepare(
       `INSERT INTO user_video_state(video_id, status, position_sec, last_opened_at)
        VALUES(@id, 'in_progress', @pos, @now)
@@ -143,26 +143,25 @@ export function savePosition(videoId: number, positionSec: number, deltaSec = 0,
     .run({ id: videoId, pos: Math.max(0, positionSec), now: now.toISOString() });
 }
 
-export function lastOpened(): VideoRow | null {
-  const r = sqlite()
+export async function lastOpened(): Promise<VideoRow | null> {
+  const r = (await sqlite()
     .prepare(`${FROM} WHERE u.last_opened_at IS NOT NULL ORDER BY u.last_opened_at DESC LIMIT 1`)
-    .get() as Raw | undefined;
+    .get()) as Raw | undefined;
   return r ? map(r) : null;
 }
 
 /** Add watched seconds: extends the open session (same video, touched < 2 min ago) or starts a new one; updates daily_activity. */
-function recordStudy(videoId: number, delta: number, timeZone: string, now: Date) {
-  const db = sqlite();
+async function recordStudy(videoId: number, delta: number, timeZone: string, now: Date) {
   const iso = now.toISOString();
-  db.transaction(() => {
-    const open = db
+  await sqlite().transaction(async (db) => {
+    const open = (await db
       .prepare("SELECT id, ended_at FROM study_sessions WHERE video_id=? ORDER BY id DESC LIMIT 1")
-      .get(videoId) as { id: number; ended_at: string | null } | undefined;
+      .get(videoId)) as { id: number; ended_at: string | null } | undefined;
     const fresh = open?.ended_at && now.getTime() - new Date(open.ended_at).getTime() < 120_000;
-    if (open && fresh) db.prepare("UPDATE study_sessions SET seconds=seconds+?, ended_at=? WHERE id=?").run(delta, iso, open.id);
-    else db.prepare("INSERT INTO study_sessions(started_at, ended_at, seconds, video_id, kind) VALUES(?,?,?,?, 'watch')").run(iso, iso, delta, videoId);
-    db.prepare(
+    if (open && fresh) await db.prepare("UPDATE study_sessions SET seconds=seconds+?, ended_at=? WHERE id=?").run(delta, iso, open.id);
+    else await db.prepare("INSERT INTO study_sessions(started_at, ended_at, seconds, video_id, kind) VALUES(?,?,?,?, 'watch')").run(iso, iso, delta, videoId);
+    await db.prepare(
       "INSERT INTO daily_activity(date, seconds) VALUES(?,?) ON CONFLICT(date) DO UPDATE SET seconds = seconds + excluded.seconds",
     ).run(dayKey(now, timeZone), delta);
-  })();
+  });
 }

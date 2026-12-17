@@ -1,0 +1,10 @@
+var R=require("../../../chunks/[turbopack]_runtime.js")("server/app/api/videos/route.js")
+R.c("server/chunks/node_modules_next_0v_lo0p3c2clb._.js")
+R.c("server/chunks/node_modules_zod_v4_classic_1gpldn0dscany._.js")
+R.c("server/chunks/node_modules_zod_v4_core_1sexnat996zri._.js")
+R.c("server/chunks/node_modules_zod_v4_locales_00zm1119lhs4x._.js")
+R.c("server/chunks/[externals]_@libsql_client_0v2c4pgo5c__l._.js")
+R.c("server/chunks/[root-of-the-server]__0buqscqzxpsu3._.js")
+R.c("server/chunks/_next-internal_server_app_api_videos_route_actions_mjs_206ehoyz7w1sc._.js")
+R.m("[project]/node_modules/next/dist/esm/build/templates/app-route.js { INNER_APP_ROUTE => \"[project]/src/app/api/videos/route.ts [app-route] (ecmascript)\" } [app-route] (ecmascript)")
+module.exports=R.m("[project]/node_modules/next/dist/esm/build/templates/app-route.js { INNER_APP_ROUTE => \"[project]/src/app/api/videos/route.ts [app-route] (ecmascript)\" } [app-route] (ecmascript)").exports

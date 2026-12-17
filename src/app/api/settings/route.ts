@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const user = await getCurrentUser();
-  return NextResponse.json({ ...getSettings(), timeZone: user.timeZone, reminderEmail: getReminderEmail() });
+  return NextResponse.json({ ...getSettings(), timeZone: user.timeZone, reminderEmail: (await getReminderEmail()) });
 }
 
 export async function PUT(req: Request) {
@@ -16,7 +16,7 @@ export async function PUT(req: Request) {
   await getCurrentUser();
   const p = settingsSchema.safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
-  setSettings(p.data);
+  (await setSettings(p.data));
   const user = await getCurrentUser();
-  return NextResponse.json({ ...getSettings(), timeZone: user.timeZone, reminderEmail: getReminderEmail() });
+  return NextResponse.json({ ...getSettings(), timeZone: user.timeZone, reminderEmail: (await getReminderEmail()) });
 }

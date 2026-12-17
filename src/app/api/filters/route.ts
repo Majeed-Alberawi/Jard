@@ -3,6 +3,6 @@ import { filterOptions } from "@/server/repo/videos";
 
 export const dynamic = "force-dynamic";
 
-export function GET() {
-  return NextResponse.json(filterOptions());
+export async function GET() {
+  return NextResponse.json((await filterOptions()));
 }

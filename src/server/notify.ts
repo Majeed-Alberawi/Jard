@@ -23,8 +23,8 @@ export async function sendPush(m: Message): Promise<number> {
   );
   let ok = 0;
   await Promise.all(
-    listSubs().map(async (s) => {
-      if (!isAllowedPushEndpoint(s.endpoint)) { removeSub(s.endpoint); return; } // legacy/untrusted row: never contact it
+    (await listSubs()).map(async (s) => {
+      if (!isAllowedPushEndpoint(s.endpoint)) { (await removeSub(s.endpoint)); return; } // legacy/untrusted row: never contact it
       try {
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
@@ -34,7 +34,7 @@ export async function sendPush(m: Message): Promise<number> {
         ok++;
       } catch (e) {
         const code = (e as { statusCode?: number }).statusCode;
-        if (code === 404 || code === 410) removeSub(s.endpoint);
+        if (code === 404 || code === 410) (await removeSub(s.endpoint));
       }
     }),
   );

@@ -20,11 +20,11 @@ export function suggestNext(all: VideoRow[]): VideoRow | null {
   return inPeriod.find((v) => v.isCentral) ?? inPeriod[0];
 }
 
-export function today(timeZone: string, now = new Date()): TodayData {
+export async function today(timeZone: string, now = new Date()): Promise<TodayData> {
   const db = sqlite();
-  const { dailyGoalMin, activeDayMin } = getSettings();
+  const { dailyGoalMin, activeDayMin } = await getSettings();
   const todayKey = dayKey(now, timeZone);
-  const all = listVideos({}); // already chronological
+  const all = await listVideos({}); // already chronological
   const counted = all.filter((v) => v.track !== SKIP_TRACK);
   const done = counted.filter((v) => v.status === "done");
   const sum = (a: VideoRow[]) => a.reduce((s, v) => s + (v.durationMin ?? 0), 0);
@@ -38,13 +38,13 @@ export function today(timeZone: string, now = new Date()): TodayData {
     periodMap.set(v.approxYear, p);
   }
 
-  const act = db.prepare("SELECT date, seconds FROM daily_activity").all() as { date: string; seconds: number }[];
+  const act = (await db.prepare("SELECT date, seconds FROM daily_activity").all()) as { date: string; seconds: number }[];
   const from = addDays(todayKey, -7 * 17);
   const bySec = new Map(act.map((r) => [r.date, r.seconds]));
   const heatmap: { date: string; seconds: number }[] = [];
   for (let d = from; d <= todayKey; d = addDays(d, 1)) heatmap.push({ date: d, seconds: bySec.get(d) ?? 0 });
 
-  const reviewsDue = dueCount(timeZone, now);
+  const reviewsDue = await dueCount(timeZone, now);
 
   return {
     timeZone,
@@ -56,7 +56,7 @@ export function today(timeZone: string, now = new Date()): TodayData {
     streaks: computeStreaks(activeDaysFrom(act, activeDayMin), todayKey),
     heatmap,
     reviewsDue,
-    last: lastOpened(),
+    last: await lastOpened(),
     next: suggestNext(all),
   };
 }

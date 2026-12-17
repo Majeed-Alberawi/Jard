@@ -20,24 +20,24 @@ export async function dispatchDue(
   now = new Date(),
 ): Promise<DispatchResult[]> {
   const out: DispatchResult[] = [];
-  const due = listReminders().filter((r) =>
-    isDue(r, now, timeZone, lastSent(r.id)),
-  );
+  const all = await listReminders();
+  const sent = await Promise.all(all.map((r) => lastSent(r.id)));
+  const due = all.filter((r, i) => isDue(r, now, timeZone, sent[i]));
   if (!due.length) return out;
-  const t = today(timeZone, now);
+  const t = await today(timeZone, now);
   const ctx = {
     goalMin: t.goalMin,
     todayMin: t.todaySec / 60,
     reviewsDue: t.reviewsDue,
     streak: t.streaks.current,
-    activeDayMin: getSettings().activeDayMin,
+    activeDayMin: (await getSettings()).activeDayMin,
   };
   const date = localParts(now, timeZone).date;
 
   for (const r of due) {
     const msg = buildMessage(r.kind, ctx);
     if (!msg) {
-      markSent(r.id, date); // nothing to say today; don't re-evaluate every minute
+      await markSent(r.id, date); // nothing to say today; don't re-evaluate every minute
       out.push({
         id: r.id,
         kind: r.kind,
@@ -52,11 +52,11 @@ export async function dispatchDue(
         const n = await sendPush(msg);
         if (n === 0) throw new Error("no_devices");
       } else {
-        const to = getReminderEmail();
+        const to = await getReminderEmail();
         if (!to) throw new Error("no_email");
         await sendEmail(to, msg, appUrl);
       }
-      markSent(r.id, date);
+      await markSent(r.id, date);
       out.push({ id: r.id, kind: r.kind, channel: r.channel, status: "sent" });
     } catch (e) {
       // Not marked sent: the next run inside the grace window retries.

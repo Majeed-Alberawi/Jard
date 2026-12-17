@@ -14,13 +14,14 @@
     "sync:apply": "tsx scripts/sync.ts --apply",
     "test": "vitest run",
     "cron": "tsx scripts/cron.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "push:remote": "tsx scripts/push-remote.ts"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "@radix-ui/react-dialog": "^1.3.4",
     "@radix-ui/react-slot": "^1.5.3",
     "@tanstack/react-query": "^5.108.7",
-    "better-sqlite3": "^13.2.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
@@ -48,6 +49,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/web-push": "^3.6.4",
+    "better-sqlite3": "^13.2.0",
     "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",

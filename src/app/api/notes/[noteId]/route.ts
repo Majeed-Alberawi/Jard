@@ -13,7 +13,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ noteId: strin
   const id = Number((await ctx.params).noteId);
   const p = body.safeParse(await req.json().catch(() => null));
   if (!Number.isInteger(id) || !p.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
-  return updateNote(id, p.data.body) ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "not_found" }, { status: 404 });
+  return (await updateNote(id, p.data.body)) ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "not_found" }, { status: 404 });
 }
 
 export async function DELETE(req: Request, ctx: { params: Promise<{ noteId: string }> }) {
@@ -22,5 +22,5 @@ export async function DELETE(req: Request, ctx: { params: Promise<{ noteId: stri
   if (site && site !== "same-origin" && site !== "none") return NextResponse.json({ error: "forbidden" }, { status: 403 });
   await getCurrentUser();
   const id = Number((await ctx.params).noteId);
-  return Number.isInteger(id) && deleteNote(id) ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "not_found" }, { status: 404 });
+  return Number.isInteger(id) && (await deleteNote(id)) ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "not_found" }, { status: 404 });
 }

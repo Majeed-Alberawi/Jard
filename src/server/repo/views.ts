@@ -9,9 +9,9 @@ export interface SavedView {
   createdAt: string;
 }
 
-export function listViews(): SavedView[] {
-  ensureSavedViews();
-  return (sqlite().prepare("SELECT * FROM saved_views ORDER BY id").all() as Record<string, unknown>[]).map((r) => ({
+export async function listViews(): Promise<SavedView[]> {
+  await ensureSavedViews();
+  return ((await sqlite().prepare("SELECT * FROM saved_views ORDER BY id").all()) as Record<string, unknown>[]).map((r) => ({
     id: r.id as number,
     name: r.name as string,
     query: r.query as string,
@@ -19,15 +19,15 @@ export function listViews(): SavedView[] {
   }));
 }
 
-export function createView(name: string, query: string, now = new Date()): SavedView {
-  ensureSavedViews();
-  const r = sqlite()
+export async function createView(name: string, query: string, now = new Date()): Promise<SavedView> {
+  await ensureSavedViews();
+  const r = await sqlite()
     .prepare("INSERT INTO saved_views(name, query, created_at) VALUES(?,?,?)")
     .run(name, query, now.toISOString());
   return { id: Number(r.lastInsertRowid), name, query, createdAt: now.toISOString() };
 }
 
-export function deleteView(id: number): boolean {
-  ensureSavedViews();
-  return sqlite().prepare("DELETE FROM saved_views WHERE id=?").run(id).changes > 0;
+export async function deleteView(id: number): Promise<boolean> {
+  await ensureSavedViews();
+  return (await sqlite().prepare("DELETE FROM saved_views WHERE id=?").run(id)).changes > 0;
 }

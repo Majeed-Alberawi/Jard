@@ -9,7 +9,7 @@ export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }
   if (site && site !== "same-origin" && site !== "none") return NextResponse.json({ error: "forbidden" }, { status: 403 });
   await getCurrentUser();
   const id = Number((await ctx.params).id);
-  return Number.isInteger(id) && deleteView(id)
+  return Number.isInteger(id) && (await deleteView(id))
     ? NextResponse.json({ ok: true })
     : NextResponse.json({ error: "not_found" }, { status: 404 });
 }

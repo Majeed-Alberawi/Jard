@@ -38,7 +38,11 @@
     ".next-e2e/types/**/*.ts",
     ".next-e2e/dev/types/**/*.ts",
     ".next-shot/types/**/*.ts",
-    ".next-shot/dev/types/**/*.ts"
+    ".next-shot/dev/types/**/*.ts",
+    ".next-t/types/**/*.ts",
+    ".next-t/dev/types/**/*.ts",
+    ".next-b/types/**/*.ts",
+    ".next-b/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

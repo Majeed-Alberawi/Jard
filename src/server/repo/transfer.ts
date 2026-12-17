@@ -1,5 +1,5 @@
 import "server-only";
-import { sqlite } from "@/db/client";
+import { sqlite, type Db } from "@/db/client";
 import type { Backup } from "@/lib/transfer-schema";
 import { toCsv } from "@/lib/csv";
 
@@ -17,16 +17,16 @@ const TABLES = [
 ] as const;
 
 /** Databases seeded before saved views existed get the table on first use. */
-export function ensureSavedViews() {
-  sqlite().exec(
+export async function ensureSavedViews() {
+  await sqlite().exec(
     "CREATE TABLE IF NOT EXISTS saved_views(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, query TEXT NOT NULL, created_at TEXT NOT NULL)",
   );
 }
 
-export function exportAll(now = new Date()): Backup {
-  ensureSavedViews();
+export async function exportAll(now = new Date()): Promise<Backup> {
+  await ensureSavedViews();
   const db = sqlite();
-  const t = Object.fromEntries(TABLES.map((n) => [n, db.prepare(`SELECT * FROM ${n}`).all()])) as Record<
+  const t = Object.fromEntries(await Promise.all(TABLES.map(async (n) => [n, await db.prepare(`SELECT * FROM ${n}`).all()]))) as Record<
     string,
     Record<string, unknown>[]
   >;
@@ -36,47 +36,48 @@ export function exportAll(now = new Date()): Backup {
 }
 
 /** Replace all user data with the backup, atomically. Rows pointing at videos/books that do not exist are dropped. */
-export function importAll(b: Backup): Record<string, number> {
-  ensureSavedViews();
+export async function importAll(b: Backup): Promise<Record<string, number>> {
+  await ensureSavedViews();
   const db = sqlite();
   const counts: Record<string, number> = {};
-  const videos = new Set((db.prepare("SELECT id FROM videos").all() as { id: number }[]).map((r) => r.id));
-  const books = new Set((db.prepare("SELECT id FROM books").all() as { id: number }[]).map((r) => r.id));
-  const insert = (table: string, rows: Record<string, unknown>[]) => {
+  const videos = new Set(((await db.prepare("SELECT id FROM videos").all()) as { id: number }[]).map((r) => r.id));
+  const books = new Set(((await db.prepare("SELECT id FROM books").all()) as { id: number }[]).map((r) => r.id));
+  const insert = async (tx: Db, table: string, rows: Record<string, unknown>[]) => {
     counts[table] = 0;
     if (!rows.length) return;
     const cols = Object.keys(rows[0]);
-    const st = db.prepare(`INSERT INTO ${table}(${cols.join(",")}) VALUES(${cols.map((c) => "@" + c).join(",")})`);
+    const st = tx.prepare(`INSERT INTO ${table}(${cols.join(",")}) VALUES(${cols.map((c) => "@" + c).join(",")})`);
     for (const r of rows) {
-      st.run(r);
+      await st.run(r);
       counts[table]++;
     }
   };
-  db.transaction(() => {
+  await db.transaction(async (tx) => {
     for (const n of [...TABLES].reverse()) {
-      if (n === "settings") db.prepare("DELETE FROM settings WHERE key NOT LIKE 'reminder_sent_%'").run();
-      else db.prepare(`DELETE FROM ${n}`).run();
+      if (n === "settings") await tx.prepare("DELETE FROM settings WHERE key NOT LIKE 'reminder_sent_%'").run();
+      else await tx.prepare(`DELETE FROM ${n}`).run();
     }
     const T = b.tables;
-    insert("user_video_state", T.user_video_state.filter((r) => videos.has(r.video_id)));
-    insert(
+    await insert(tx, "user_video_state", T.user_video_state.filter((r) => videos.has(r.video_id)));
+    await insert(
+      tx,
       "notes",
       T.notes.filter((r) => (r.video_id == null || videos.has(r.video_id)) && (r.book_id == null || books.has(r.book_id))),
     );
-    insert("study_sessions", T.study_sessions.filter((r) => r.video_id == null || videos.has(r.video_id)));
-    insert("daily_activity", T.daily_activity);
-    insert("review_queue", T.review_queue.filter((r) => videos.has(r.video_id)));
-    insert("book_progress", T.book_progress.filter((r) => books.has(r.book_id)));
-    insert("period_summaries", T.period_summaries);
-    insert("reminders", T.reminders);
-    insert("settings", T.settings);
-    insert("saved_views", T.saved_views);
-  })();
+    await insert(tx, "study_sessions", T.study_sessions.filter((r) => r.video_id == null || videos.has(r.video_id)));
+    await insert(tx, "daily_activity", T.daily_activity);
+    await insert(tx, "review_queue", T.review_queue.filter((r) => videos.has(r.video_id)));
+    await insert(tx, "book_progress", T.book_progress.filter((r) => books.has(r.book_id)));
+    await insert(tx, "period_summaries", T.period_summaries);
+    await insert(tx, "reminders", T.reminders);
+    await insert(tx, "settings", T.settings);
+    await insert(tx, "saved_views", T.saved_views);
+  });
   return counts;
 }
 
-export function videosCsv(): string {
-  const rows = sqlite()
+export async function videosCsv(): Promise<string> {
+  const rows = (await sqlite()
     .prepare(
       `SELECT v.id, v.title, s.title series, v.episode_label episode, t.name track, v.duration_min, v.approx_year year,
               COALESCE(u.status,'unsorted') status, u.importance, u.core_idea, COALESCE(u.position_sec,0) position_sec,
@@ -87,7 +88,7 @@ export function videosCsv(): string {
        LEFT JOIN tracks t ON t.id=COALESCE(u.track_override, v.track_id)
        ORDER BY v.approx_year, v.series_id, v.episode_label, v.id`,
     )
-    .all() as Record<string, unknown>[];
+    .all()) as Record<string, unknown>[];
   return toCsv(rows, [
     { key: "id", header: "id" },
     { key: "title", header: "العنوان" },
@@ -108,14 +109,14 @@ export function videosCsv(): string {
   ]);
 }
 
-export function notesCsv(): string {
-  const rows = sqlite()
+export async function notesCsv(): Promise<string> {
+  const rows = (await sqlite()
     .prepare(
       `SELECT n.id, COALESCE(v.title, b.title) item, CASE WHEN n.video_id IS NOT NULL THEN 'فيديو' ELSE 'كتاب' END kind,
               n.timestamp_sec, n.body, n.created_at
        FROM notes n LEFT JOIN videos v ON v.id=n.video_id LEFT JOIN books b ON b.id=n.book_id ORDER BY n.id`,
     )
-    .all() as Record<string, unknown>[];
+    .all()) as Record<string, unknown>[];
   return toCsv(rows, [
     { key: "id", header: "id" },
     { key: "kind", header: "النوع" },

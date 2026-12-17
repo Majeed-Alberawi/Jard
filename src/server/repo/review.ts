@@ -37,34 +37,33 @@ const map = (r: Record<string, unknown>): ReviewItem => ({
 });
 
 /** Everything due by the end of today in the user's time zone (overdue included), oldest first. */
-export function listReviews(timeZone: string, now = new Date()) {
+export async function listReviews(timeZone: string, now = new Date()) {
   const today = dayKey(now, timeZone);
-  const all = (sqlite().prepare(`${SELECT} ORDER BY q.due_at`).all() as Record<string, unknown>[]).map(map);
+  const all = ((await sqlite().prepare(`${SELECT} ORDER BY q.due_at`).all()) as Record<string, unknown>[]).map(map);
   const due = all.filter((r) => dayKey(new Date(r.dueAt), timeZone) <= today);
   const upcoming = all.filter((r) => dayKey(new Date(r.dueAt), timeZone) > today);
   return { due, upcoming };
 }
 
-export const dueCount = (timeZone: string, now = new Date()) => listReviews(timeZone, now).due.length;
+export const dueCount = async (timeZone: string, now = new Date()) => (await listReviews(timeZone, now)).due.length;
 
 /** Record a review. Remembered climbs the 1/7/30/90 ladder; forgotten restarts at 1 day. */
-export function completeReview(id: number, remembered: boolean, now = new Date()): boolean {
-  const db = sqlite();
-  return db.transaction(() => {
-    const q = db.prepare("SELECT video_id, interval_days FROM review_queue WHERE id=? AND done_at IS NULL").get(id) as
+export async function completeReview(id: number, remembered: boolean, now = new Date()): Promise<boolean> {
+  return sqlite().transaction(async (db) => {
+    const q = (await db.prepare("SELECT video_id, interval_days FROM review_queue WHERE id=? AND done_at IS NULL").get(id)) as
       | { video_id: number; interval_days: number }
       | undefined;
     if (!q) return false;
-    db.prepare("UPDATE review_queue SET done_at=? WHERE id=?").run(now.toISOString(), id);
-    db.prepare("INSERT OR IGNORE INTO user_video_state(video_id) VALUES(?)").run(q.video_id);
+    await db.prepare("UPDATE review_queue SET done_at=? WHERE id=?").run(now.toISOString(), id);
+    await db.prepare("INSERT OR IGNORE INTO user_video_state(video_id) VALUES(?)").run(q.video_id);
     const { days } = nextStep(q.interval_days, remembered);
     if (days === null) {
-      db.prepare("UPDATE user_video_state SET review_count=review_count+1, needs_review=0, next_review_at=NULL, status='done' WHERE video_id=?").run(q.video_id);
+      await db.prepare("UPDATE user_video_state SET review_count=review_count+1, needs_review=0, next_review_at=NULL, status='done' WHERE video_id=?").run(q.video_id);
     } else {
       const due = addDaysISO(now, days);
-      db.prepare("INSERT INTO review_queue(video_id, due_at, interval_days) VALUES(?,?,?)").run(q.video_id, due, days);
-      db.prepare("UPDATE user_video_state SET review_count=review_count+1, needs_review=1, next_review_at=? WHERE video_id=?").run(due, q.video_id);
+      await db.prepare("INSERT INTO review_queue(video_id, due_at, interval_days) VALUES(?,?,?)").run(q.video_id, due, days);
+      await db.prepare("UPDATE user_video_state SET review_count=review_count+1, needs_review=1, next_review_at=? WHERE video_id=?").run(due, q.video_id);
     }
     return true;
-  })();
+  });
 }

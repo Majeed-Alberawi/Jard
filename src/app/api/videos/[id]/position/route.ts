@@ -13,7 +13,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const id = Number((await ctx.params).id);
   const body = positionSchema.safeParse(await req.json().catch(() => null));
   if (!Number.isInteger(id) || !body.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
-  if (!getVideo(id)) return NextResponse.json({ error: "not_found" }, { status: 404 });
-  savePosition(id, body.data.positionSec, body.data.deltaSec ?? 0, user.timeZone);
+  if (!(await getVideo(id))) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  (await savePosition(id, body.data.positionSec, body.data.deltaSec ?? 0, user.timeZone));
   return NextResponse.json({ ok: true });
 }

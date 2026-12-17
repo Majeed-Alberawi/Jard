@@ -6,5 +6,5 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   await getCurrentUser();
-  return NextResponse.json(listBooks());
+  return NextResponse.json((await listBooks()));
 }

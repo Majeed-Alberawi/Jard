@@ -4,6 +4,6 @@ import { listVideos } from "@/server/repo/videos";
 
 export const dynamic = "force-dynamic";
 
-export function GET(req: NextRequest) {
-  return NextResponse.json(listVideos(parseFilters(req.nextUrl.searchParams)));
+export async function GET(req: NextRequest) {
+  return NextResponse.json((await listVideos(parseFilters(req.nextUrl.searchParams))));
 }
