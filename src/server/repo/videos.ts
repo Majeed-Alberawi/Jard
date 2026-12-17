@@ -6,7 +6,7 @@ import type { FilterOptions, VideoDetail, VideoFilters, VideoRow, VideoStatus } 
 const FROM = `
   SELECT v.id, v.youtube_id, v.title, v.series_id, s.title AS series_title, v.episode_label,
          t.id AS track_id, t.name AS track, v.duration_min, i.name AS importance, i.rank AS importance_rank,
-         v.is_central, v.listen_in_gaps, v.approx_year, v.stage, v.note, v.content_type, v.core_idea AS inv_core_idea,
+         v.is_central, v.listen_in_gaps, v.approx_year, v.published_at, v.stage, v.note, v.content_type, v.core_idea AS inv_core_idea,
          COALESCE(u.status,'unsorted') AS status, u.importance AS user_importance,
          u.core_idea AS user_core_idea, COALESCE(u.position_sec,0) AS position_sec,
          COALESCE(u.needs_review,0) AS needs_review, u.last_opened_at, u.next_review_at
@@ -34,6 +34,7 @@ function map(r: Raw): VideoRow {
     isCentral: !!r.is_central,
     listenInGaps: !!r.listen_in_gaps,
     approxYear: (r.approx_year as number) ?? null,
+    publishedAt: (r.published_at as string) ?? null,
     stage: (r.stage as number) ?? null,
     status: r.status as VideoStatus,
     userImportance: (r.user_importance as number) ?? null,
@@ -68,6 +69,8 @@ export function listVideos(f: VideoFilters): VideoRow[] {
   if (f.year) add("v.approx_year = @year", "year", f.year);
   if (f.stage) add("v.stage = @stage", "stage", f.stage);
   if (f.status) add("COALESCE(u.status,'unsorted') = @status", "status", f.status);
+  if (f.noListen) add("COALESCE(t.name, '') <> 'استماع'");
+  if (f.scope) add(`COALESCE(u.status,'unsorted') ${f.scope === "done" ? "=" : "<>"} 'done'`);
   if (f.importance) add("u.importance = @imp", "imp", f.importance);
   if (f.central) add("v.is_central = 1");
   if (f.needsReview) add("COALESCE(u.needs_review,0) = 1");

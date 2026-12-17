@@ -17,7 +17,7 @@ export const useFilterOptions = () =>
   useQuery({ queryKey: ["filters"], queryFn: () => get<FilterOptions>("/api/filters"), staleTime: 5 * 60_000 });
 
 export const useVideo = (id: number) =>
-  useQuery({ queryKey: ["video", id], queryFn: () => get<VideoDetail>(`/api/videos/${id}`) });
+  useQuery({ queryKey: ["video", id], queryFn: () => get<VideoDetail>(`/api/videos/${id}`), gcTime: 0 });
 
 export const useLastOpened = () =>
   useQuery({ queryKey: ["home-last"], queryFn: () => get<{ last: VideoRow | null }>("/api/home") });

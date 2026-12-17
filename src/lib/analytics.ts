@@ -71,3 +71,43 @@ export function estimatePace(completions: Completion[], remainingMin: number, to
 export function adherence(dueInWindow: number, doneOfThose: number): number | null {
   return dueInWindow > 0 ? Math.round((doneOfThose / dueInWindow) * 100) : null;
 }
+
+const utc = (k: string) => { const [y, m, d] = k.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+const daysBetween = (a: string, b: string) => Math.round((utc(b) - utc(a)) / 86400000);
+
+export interface Plan {
+  /** Study sessions needed (days on which the user studies). */
+  studyDays: number;
+  /** Calendar days from `start` to the finish day, inclusive. */
+  calendarDays: number;
+  finishDate: string;
+  /** Minutes left on the final day (0 = exactly full). */
+  lastDayMin: number;
+}
+
+/**
+ * When will `remainingMin` be finished if I study `minPerDay` on the chosen weekdays (0 = Sunday … 6 = Saturday),
+ * counting from `start` (inclusive)? Null if the inputs can never finish (no days / no minutes), or beyond ~27 years.
+ */
+export function planFinish(remainingMin: number, minPerDay: number, weekdays: number[], start: string): Plan | null {
+  if (remainingMin <= 0) return { studyDays: 0, calendarDays: 0, finishDate: start, lastDayMin: 0 };
+  if (!(minPerDay > 0) || !weekdays.length) return null;
+  const set = new Set(weekdays);
+  const perWeek = set.size;
+  // Skip whole weeks in O(1); simulate only the last partial stretch.
+  const weekMin = perWeek * minPerDay;
+  const fullWeeks = Math.max(0, Math.ceil(remainingMin / weekMin) - 1);
+  let left = remainingMin - fullWeeks * weekMin;
+  let day = addDays(start, fullWeeks * 7);
+  let studyDays = fullWeeks * perWeek;
+  for (let i = 0; i < 14; i++, day = addDays(day, 1)) {
+    if (!set.has(new Date(utc(day)).getUTCDay())) continue;
+    studyDays++;
+    if (left <= minPerDay) {
+      const calendarDays = daysBetween(start, day) + 1;
+      return { studyDays, calendarDays, finishDate: day, lastDayMin: Math.round(left) };
+    }
+    left -= minPerDay;
+  }
+  return null;
+}

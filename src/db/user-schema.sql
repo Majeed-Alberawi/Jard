@@ -96,3 +96,12 @@ CREATE TABLE IF NOT EXISTS saved_views(
   query TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+
+-- Cover image per stage (المرحلة), shown on the landing cards. Files live in public/stages/.
+-- Managed with: npm run stage-image -- <stage> <file>   (survives npm run sync)
+CREATE TABLE IF NOT EXISTS stage_images(
+  stage INTEGER PRIMARY KEY,
+  image TEXT NOT NULL,             -- public URL path, e.g. /stages/stage-1.jpg
+  alt TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL
+);

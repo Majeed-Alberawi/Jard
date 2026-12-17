@@ -96,6 +96,18 @@ h1, h2, h3 {
   font-family: var(--font-display);
   letter-spacing: -0.01em;
 }
+/* Tailwind v4 preflight resets buttons to the default cursor: restore the hand on everything clickable. */
+:where(button, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="radio"], [role="switch"], a[href], summary, select, label[for], input[type="range"], input[type="checkbox"], input[type="radio"], input[type="file"], input[type="submit"], [onclick]) {
+  cursor: pointer;
+}
+:where(button, [role="button"], select, input, a[href])[disabled],
+:where([aria-disabled="true"]) {
+  cursor: not-allowed;
+}
+input[type="range"][disabled] {
+  cursor: default;
+}
+
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
@@ -123,7 +135,11 @@ h1, h2, h3 {
   box-shadow: var(--shadow-lift);
 }
 
+@keyframes cassette-spin { to { transform: rotate(360deg); } }
+.cassette-reel { animation: cassette-spin 2.4s linear infinite; }
+
 @media (prefers-reduced-motion: reduce) {
+  .cassette-reel { animation: none !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;

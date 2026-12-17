@@ -11,6 +11,8 @@ export const filtersSchema = z.object({
   year: num,
   stage: num,
   status: z.enum(["unsorted", "assigned", "in_progress", "done", "to_repeat"]).optional(),
+  noListen: bool,
+  scope: z.enum(["todo", "done"]).optional(),
   importance: z.coerce.number().int().min(1).max(5).optional(),
   central: bool,
   needsReview: bool,

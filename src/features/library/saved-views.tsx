@@ -52,7 +52,7 @@ export function SavedViews({ current, onApply }: { current: string; onApply: (qu
     <div className="flex flex-wrap items-center gap-2" role="group" aria-label="العروض المحفوظة">
       <Bookmark className="size-4 text-faint" aria-hidden />
       {data?.map((v) => (
-        <span key={v.id} className={cn("group flex items-center rounded-full border border-line text-sm", v.query === current && "border-primary-600 bg-primary-500/12")}>
+        <span key={v.id} className={cn("group flex items-center rounded-[12px] border border-line text-sm", v.query === current && "border-primary-600 bg-primary-500/12")}>
           <button onClick={() => onApply(v.query)} className="py-1 ps-3 pe-2 transition hover:text-primary-700">{v.name}</button>
           <button onClick={() => del.mutate(v.id)} aria-label={`حذف العرض ${v.name}`} className="grid size-6 place-items-center rounded-full pe-1 text-faint opacity-60 hover:text-red-600 group-hover:opacity-100">
             <X className="size-3.5" />
@@ -72,12 +72,12 @@ export function SavedViews({ current, onApply }: { current: string; onApply: (qu
             }}
             placeholder="اسم العرض"
             aria-label="اسم العرض المحفوظ"
-            className="h-8 w-36 rounded-full border border-line bg-bg px-3 text-sm outline-none focus-visible:border-primary-500"
+            className="h-8 w-36 rounded-[12px] border border-line bg-bg px-3 text-sm outline-none focus-visible:border-primary-500"
           />
-          <button onClick={submit} aria-label="حفظ العرض" className="grid size-8 place-items-center rounded-full bg-primary-600 text-white"><Check className="size-4" /></button>
+          <button onClick={submit} aria-label="حفظ العرض" className="grid size-8 place-items-center rounded-[12px] bg-primary-600 text-white"><Check className="size-4" /></button>
         </span>
       ) : (
-        <button onClick={() => setNaming(true)} className="flex h-8 items-center gap-1 rounded-full border border-dashed border-line px-3 text-sm text-muted transition hover:text-fg">
+        <button onClick={() => setNaming(true)} className="flex h-8 items-center gap-1 rounded-[12px] border border-dashed border-line px-3 text-sm text-muted transition hover:text-fg">
           <Plus className="size-3.5" aria-hidden />حفظ العرض الحالي
         </button>
       )}

@@ -23,6 +23,8 @@ export interface VideoRow {
   isCentral: boolean;
   listenInGaps: boolean;
   approxYear: number | null;
+  /** ISO date (YYYY-MM-DD) the video was published on YouTube. */
+  publishedAt: string | null;
   stage: number | null;
   // user state
   status: VideoStatus;
@@ -57,6 +59,10 @@ export interface VideoFilters {
   year?: number;
   stage?: number;
   status?: VideoStatus;
+  /** todo = not finished, done = finished (independent of the status dropdown). */
+  scope?: "todo" | "done";
+  /** Exclude the "استماع" (listening) track: the lessons page. */
+  noListen?: boolean;
   importance?: number; // user 1-5
   central?: boolean;
   needsReview?: boolean;

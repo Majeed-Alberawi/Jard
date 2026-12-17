@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { getDigitMode, setDigitMode, type DigitMode } from "@/lib/format";
 
 const card = "grid gap-4 rounded-[12px] border border-line bg-stage p-5";
-const linkBtn = "flex h-10 items-center gap-2 rounded-full border border-line px-4 text-sm text-muted transition hover:text-fg";
+const linkBtn = "flex h-10 items-center gap-2 rounded-[12px] border border-line px-4 text-sm text-muted transition hover:text-fg";
 
 export function AppearanceSection() {
   const { theme, setTheme } = useTheme();
@@ -22,7 +22,7 @@ export function AppearanceSection() {
         <span className="text-xs text-faint">السمة</span>
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="السمة">
           {themes.map(([v, l]) => (
-            <button key={v} role="radio" aria-checked={theme === v} onClick={() => setTheme(v)} className={cn("h-9 rounded-full border px-4 text-sm transition", theme === v ? "border-primary-600 bg-primary-600 text-white" : "border-line text-muted hover:text-fg")}>{l}</button>
+            <button key={v} role="radio" aria-checked={theme === v} onClick={() => setTheme(v)} className={cn("h-9 rounded-[12px] border px-4 text-sm transition", theme === v ? "border-primary-600 bg-primary-600 text-white" : "border-line text-muted hover:text-fg")}>{l}</button>
           ))}
         </div>
       </div>
@@ -39,7 +39,7 @@ export function AppearanceSection() {
                 setDigits(v);
                 window.location.reload(); // numbers are rendered everywhere; a reload applies the choice consistently
               }}
-              className={cn("h-9 rounded-full border px-4 text-sm transition", digits === v ? "border-primary-600 bg-primary-600 text-white" : "border-line text-muted hover:text-fg")}
+              className={cn("h-9 rounded-[12px] border px-4 text-sm transition", digits === v ? "border-primary-600 bg-primary-600 text-white" : "border-line text-muted hover:text-fg")}
             >
               {l}
             </button>

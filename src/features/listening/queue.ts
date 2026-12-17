@@ -14,6 +14,10 @@ interface QueueState {
   index: number; // current item, -1 = none
   playing: boolean;
   open: boolean;
+  /** Bottom player closed with ×. Reopens by itself the next time something starts playing. */
+  dismissed: boolean;
+  /** Page element where the cassette renders inline (listening page); null elsewhere. */
+  slot: HTMLElement | null;
   hydrate: () => void;
   enqueue: (v: VideoRow, playNow?: boolean) => void;
   remove: (id: number) => void;
@@ -25,18 +29,38 @@ interface QueueState {
 }
 
 const KEY = "jard.queue.v1";
-const toItem = (v: VideoRow): QueueItem => ({ id: v.id, youtubeId: v.youtubeId, title: v.title, durationMin: v.durationMin, positionSec: v.positionSec });
+const toItem = (v: VideoRow): QueueItem => ({
+  id: v.id,
+  youtubeId: v.youtubeId,
+  title: v.title,
+  durationMin: v.durationMin,
+  positionSec: v.positionSec,
+});
 
 export const useQueue = create<QueueState>((set, get) => {
   const persist = () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ items: get().items, index: get().index })); } catch {}
+    try {
+      localStorage.setItem(
+        KEY,
+        JSON.stringify({ items: get().items, index: get().index }),
+      );
+    } catch {}
   };
   return {
-    items: [], index: -1, playing: false, open: false,
+    items: [],
+    index: -1,
+    playing: false,
+    open: false,
+    dismissed: false,
+    slot: null,
     hydrate: () => {
       try {
         const s = JSON.parse(localStorage.getItem(KEY) ?? "null");
-        if (s && Array.isArray(s.items)) set({ items: s.items, index: Math.min(s.index ?? -1, s.items.length - 1) });
+        if (s && Array.isArray(s.items))
+          set({
+            items: s.items,
+            index: Math.min(s.index ?? -1, s.items.length - 1),
+          });
       } catch {}
     },
     enqueue: (v, playNow) => {
@@ -45,7 +69,11 @@ export const useQueue = create<QueueState>((set, get) => {
       if (at >= 0) {
         if (playNow) set({ index: at, playing: true });
       } else {
-        set({ items: [...items, toItem(v)], index: playNow ? items.length : get().index < 0 ? 0 : get().index, playing: playNow ? true : get().playing });
+        set({
+          items: [...items, toItem(v)],
+          index: playNow ? items.length : get().index < 0 ? 0 : get().index,
+          playing: playNow ? true : get().playing,
+        });
       }
       persist();
     },
@@ -57,7 +85,12 @@ export const useQueue = create<QueueState>((set, get) => {
       let idx = index;
       if (at < index) idx--;
       else if (at === index) idx = Math.min(index, nextItems.length - 1);
-      set({ items: nextItems, index: idx, playing: at === index ? nextItems.length > 0 && get().playing : get().playing });
+      set({
+        items: nextItems,
+        index: idx,
+        playing:
+          at === index ? nextItems.length > 0 && get().playing : get().playing,
+      });
       persist();
     },
     next: () => {
@@ -66,9 +99,24 @@ export const useQueue = create<QueueState>((set, get) => {
       else set({ playing: false });
       persist();
     },
-    prev: () => { if (get().index > 0) set({ index: get().index - 1, playing: true }); persist(); },
-    jump: (i) => { set({ index: i, playing: true }); persist(); },
-    clear: () => { set({ items: [], index: -1, playing: false }); persist(); },
+    prev: () => {
+      if (get().index > 0) set({ index: get().index - 1, playing: true });
+      persist();
+    },
+    jump: (i) => {
+      set({ index: i, playing: true });
+      persist();
+    },
+    clear: () => {
+      set({ items: [], index: -1, playing: false });
+      persist();
+    },
     set: (p) => set(p),
   };
+});
+
+// Starting playback again (play, skip, "play now") brings a dismissed bottom player back.
+useQueue.subscribe((s, prev) => {
+  if (s.playing && !prev.playing && s.dismissed)
+    useQueue.setState({ dismissed: false });
 });

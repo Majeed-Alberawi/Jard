@@ -87,7 +87,7 @@ export function SeriesDetailView({ id }: { id: number }) {
       {s.books.length > 0 && (
         <section aria-label="الكتب المرتبطة" className="flex flex-wrap items-center gap-2 text-sm">
           <BookOpen className="size-4 text-muted" aria-hidden />
-          {s.books.map((b) => <Link key={b.id} href={`/books#book-${b.id}`} className="rounded-full border border-line px-3 py-1 hover:bg-black/4">{b.title}</Link>)}
+          {s.books.map((b) => <Link key={b.id} href={`/books#book-${b.id}`} className="rounded-[12px] border border-line px-3 py-1 hover:bg-black/4">{b.title}</Link>)}
         </section>
       )}
 

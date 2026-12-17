@@ -50,6 +50,7 @@ export function VideoPage({ id }: { id: number }) {
         <aside className="glass-strong grid gap-4 rounded-[12px] p-5" aria-label="تفاصيل الفيديو">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
             <Row k="المدة"><span className="num">{minutes(v.durationMin)}</span></Row>
+            <Row k="تاريخ النشر"><span className="num">{v.publishedAt ? digits(v.publishedAt) : "—"}</span></Row>
             <Row k="السنة التقريبية"><span className="num">{v.approxYear ? digits(v.approxYear) : "—"}</span></Row>
             <Row k="الأهمية المقترحة">{v.importance ?? "—"}</Row>
             <Row k="المرحلة"><span className="num">{v.stage ? digits(v.stage) : "—"}</span></Row>

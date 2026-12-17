@@ -9,6 +9,9 @@
     "lint": "eslint",
     "seed": "tsx scripts/seed.ts",
     "seed:reset": "tsx scripts/seed.ts --reset",
+    "sync": "tsx scripts/sync.ts",
+    "stage-image": "tsx scripts/stage-image.ts",
+    "sync:apply": "tsx scripts/sync.ts --apply",
     "test": "vitest run",
     "cron": "tsx scripts/cron.ts",
     "test:e2e": "playwright test"

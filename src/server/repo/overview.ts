@@ -5,7 +5,7 @@ export interface Overview {
   totals: { videos: number; minutes: number; done: number; inProgress: number; central: number; series: number; books: number };
   byTrack: { track: string; videos: number; minutes: number }[];
   byYear: { year: number; videos: number; minutes: number }[];
-  stages: { stage: number; fromYear: number; toYear: number; videos: number; minutes: number; central: number; done: number; inProgress: number }[];
+  stages: { stage: number; fromYear: number; toYear: number; videos: number; minutes: number; central: number; done: number; inProgress: number; image: string | null; imageAlt: string }[];
 }
 
 export function overview(): Overview {
@@ -32,8 +32,9 @@ export function overview(): Overview {
     ).all() as Overview["byYear"],
     stages: db.prepare(
       `SELECT v.stage, min(v.approx_year) fromYear, max(v.approx_year) toYear, count(*) videos, round(sum(v.duration_min)) minutes,
-              sum(v.is_central) central, coalesce(sum(u.status='done'),0) done, coalesce(sum(u.status='in_progress'),0) inProgress
-       FROM videos v LEFT JOIN user_video_state u ON u.video_id=v.id WHERE v.stage IS NOT NULL GROUP BY v.stage ORDER BY v.stage`,
+              sum(v.is_central) central, coalesce(sum(u.status='done'),0) done, coalesce(sum(u.status='in_progress'),0) inProgress,
+              si.image image, coalesce(si.alt,'') imageAlt
+       FROM videos v LEFT JOIN user_video_state u ON u.video_id=v.id LEFT JOIN stage_images si ON si.stage=v.stage WHERE v.stage IS NOT NULL GROUP BY v.stage ORDER BY v.stage`,
     ).all() as Overview["stages"],
   };
 }

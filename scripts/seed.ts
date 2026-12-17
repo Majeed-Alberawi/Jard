@@ -2,7 +2,8 @@
  * Seed: build data/jard.db from the read-only inventory + add user tables.
  *   npm run seed                 copy channel_inventory.db (default)
  *   npm run seed -- --json       build from schema.sql + data.json instead
- *   npm run seed -- --reset      overwrite an existing data/jard.db (DESTROYS user data)
+ *   npm run seed -- --reset      overwrite an existing data/jard.db (DESTROYS user data; backs up first)
+ *   To ship catalogue edits without losing progress use: npm run sync / sync:apply
  * The inventory tables are never altered; user tables are created alongside.
  */
 import Database from "better-sqlite3";
@@ -19,6 +20,11 @@ if (fs.existsSync(target)) {
   if (!args.has("--reset")) {
     console.log(`Exists: ${target}. Applying user tables only (use --reset to rebuild).`);
   } else {
+    const bdir = path.join(path.dirname(target), "backups");
+    fs.mkdirSync(bdir, { recursive: true });
+    const b = new Database(target);
+    b.prepare("VACUUM INTO ?").run(path.join(bdir, `pre-reset-${Date.now()}.db`));
+    b.close();
     for (const s of ["", "-wal", "-shm"]) fs.rmSync(target + s, { force: true });
   }
 }

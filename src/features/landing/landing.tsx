@@ -19,7 +19,7 @@ export function Landing() {
     <div className="grid gap-20 md:gap-28">
       {/* Hero */}
       <section className="grid justify-items-center gap-6 pt-6 text-center md:pt-14">
-        <span className="rounded-full border border-line px-3 py-1 text-xs text-muted">جرد قناة @alsayyed_ah</span>
+        <span className="rounded-[12px] border border-line px-3 py-1 text-xs text-muted">جرد قناة @alsayyed_ah</span>
         <h1 className="max-w-3xl text-4xl font-medium leading-[1.35] md:text-6xl md:leading-[1.3]">
           عِش مع القناة حتى تُنهي كل فيديوهاتها <span className="text-primary-600">واستخرج رسالتها</span>
         </h1>
@@ -27,8 +27,8 @@ export function Landing() {
           ترتيب زمني من الأقدم، مسار لكل فيديو، ملاحظات وتقييم وتكرار، وفكرة محركة لكل مرحلة.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Link href="/today" className="rounded-full bg-fg px-6 py-3 text-sm font-medium text-bg transition hover:opacity-85">ابدأ من حيث توقفت</Link>
-          <Link href="/library" className="rounded-full border border-line px-6 py-3 text-sm transition hover:bg-black/4 dark:hover:bg-white/6">تصفّح المكتبة</Link>
+          <Link href="/today" className="rounded-[12px] bg-fg px-6 py-3 text-sm font-medium text-bg transition hover:opacity-85">ابدأ من حيث توقفت</Link>
+          <Link href="/library" className="rounded-[12px] border border-line px-6 py-3 text-sm transition hover:bg-black/4 dark:hover:bg-white/6">تصفّح المكتبة</Link>
         </div>
       </section>
 
@@ -75,7 +75,12 @@ export function Landing() {
                       <hr className="my-4 border-line" />
                       <span className="font-mono text-[10px] tracking-wide text-faint num">{digits(s.videos)} فيديو · {minutes(s.minutes)}</span>
                       <div className="relative mt-2 grid flex-1 place-items-center overflow-hidden rounded-[8px] bg-gradient-to-br from-primary-100 via-primary-200 to-primary-300 dark:from-primary-900 dark:via-primary-800 dark:to-primary-700">
-                        <span className="font-display text-7xl font-semibold text-white/85 num">{digits(s.stage)}</span>
+                        {s.image ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- user-supplied local covers, sized by the card
+                          <img src={s.image} alt={s.imageAlt} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+                        ) : (
+                          <span className="font-display text-7xl font-semibold text-white/85 num">{digits(s.stage)}</span>
+                        )}
                         <div className="absolute inset-x-0 bottom-0 h-1 bg-white/40"><div className="h-full bg-primary-600" style={{ width: `${pct}%` }} /></div>
                       </div>
                       <span className="mt-3 flex items-center justify-between font-mono text-[10px] text-faint num">
@@ -112,12 +117,12 @@ export function Landing() {
 function YearBars({ rows }: { rows: Overview["byYear"] }) {
   const max = Math.max(1, ...rows.map((r) => r.videos));
   return (
-    <div className="flex h-48 items-end gap-2" role="img" aria-label="عدد الفيديوهات لكل سنة">
+    <div className="flex h-48 items-end gap-1 sm:gap-2" role="img" aria-label="عدد الفيديوهات لكل سنة">
       {rows.map((r) => (
-        <div key={r.year} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-          <span className="text-[11px] text-muted num">{digits(r.videos)}</span>
+        <div key={r.year} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
+          <span className="text-[10px] text-muted num sm:text-[11px]">{digits(r.videos)}</span>
           <div className="w-full rounded-t-lg bg-primary-500/80 transition-all" style={{ height: `${(r.videos / max) * 80}%`, minHeight: 4 }} />
-          <span className="text-[11px] text-faint num">{digits(String(r.year).slice(2))}</span>
+          <span className="text-[10px] text-faint num sm:text-[11px]">{digits(String(r.year).slice(2))}</span>
         </div>
       ))}
     </div>

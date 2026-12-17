@@ -24,7 +24,7 @@ export function StudyPanel({ v }: { v: VideoDetail }) {
               role="radio"
               aria-checked={v.status === s}
               onClick={() => update.mutate({ status: s })}
-              className={cn("rounded-full border px-3 py-1 text-xs transition", v.status === s ? "border-primary-600 bg-primary-600 text-white" : "border-line text-muted hover:text-fg")}
+              className={cn("rounded-[12px] border px-3 py-1 text-xs transition", v.status === s ? "border-primary-600 bg-primary-600 text-white" : "border-line text-muted hover:text-fg")}
             >
               {STATUS_LABELS[s]}
             </button>
@@ -41,7 +41,7 @@ export function StudyPanel({ v }: { v: VideoDetail }) {
           value={v.trackId ?? ""}
           onChange={(e) => update.mutate({ trackOverride: Number(e.target.value) })}
           aria-label="المسار"
-          className="h-10 w-full rounded-[10px] border border-line bg-bg px-3 text-sm"
+          className="h-10 w-full rounded-[12px] border border-line bg-bg px-3 text-sm"
         >
           {!v.trackId && <option value="">—</option>}
           {tracks?.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
@@ -74,7 +74,7 @@ export function Stars({ value, onChange }: { value: number | null; onChange: (n:
           aria-checked={value === n}
           aria-label={`${digits(n)} من ٥`}
           onClick={() => onChange(value === n ? null : n)}
-          className="grid size-9 place-items-center rounded-lg transition hover:bg-black/5 active:scale-90 dark:hover:bg-white/8"
+          className="grid size-9 place-items-center rounded-[9px] transition hover:bg-black/5 active:scale-90 dark:hover:bg-white/8"
         >
           <Star className={cn("size-5 transition", value && n <= value ? "fill-amber-400 text-amber-500" : "text-faint")} />
         </button>
@@ -108,7 +108,7 @@ function CoreIdea({ value, onSave }: { value: string; onSave: (t: string) => voi
           timer.current = setTimeout(() => flush(t), 800);
         }}
         onBlur={() => flush(text)}
-        className="w-full resize-none rounded-[10px] border border-line bg-bg p-3 text-sm leading-relaxed outline-none focus-visible:border-primary-500"
+        className="w-full resize-none rounded-[12px] border border-line bg-bg p-3 text-sm leading-relaxed outline-none focus-visible:border-primary-500"
       />
     </Field>
   );
@@ -121,7 +121,7 @@ function Repeat_({ v, onChange }: { v: VideoDetail; onChange: (p: { needsReview:
       <button
         aria-pressed={v.needsReview}
         onClick={() => onChange({ needsReview: !v.needsReview, ...(v.needsReview ? { nextReviewAt: null } : {}) })}
-        className={cn("flex h-10 items-center justify-center gap-2 rounded-[10px] border text-sm transition", v.needsReview ? "border-primary-600 bg-primary-500/12 text-primary-700 dark:text-primary-300" : "border-line text-muted hover:text-fg")}
+        className={cn("flex h-10 items-center justify-center gap-2 rounded-[12px] border text-sm transition", v.needsReview ? "border-primary-600 bg-primary-500/12 text-primary-700 dark:text-primary-300" : "border-line text-muted hover:text-fg")}
       >
         <Repeat className="size-4" aria-hidden />{v.needsReview ? "يحتاج تكراراً" : "علّمه للتكرار"}
       </button>
@@ -132,7 +132,7 @@ function Repeat_({ v, onChange }: { v: VideoDetail; onChange: (p: { needsReview:
             type="date"
             value={date}
             onChange={(e) => onChange({ needsReview: true, nextReviewAt: e.target.value ? new Date(`${e.target.value}T09:00:00`).toISOString() : null })}
-            className="h-9 rounded-[10px] border border-line bg-bg px-2 text-sm text-fg"
+            className="h-9 rounded-[12px] border border-line bg-bg px-2 text-sm text-fg"
           />
         </label>
       )}
@@ -194,7 +194,7 @@ export function Notes({ videoId }: { videoId: number }) {
             <input type="checkbox" checked={stamp} onChange={(e) => setStamp(e.target.checked)} className="accent-primary-600" />
             <Clock className="size-3.5" aria-hidden />ثبّت عند الموضع الحالي
           </label>
-          <button onClick={submit} disabled={!text.trim()} className="flex h-9 items-center gap-1.5 rounded-[10px] bg-primary-600 px-4 text-sm text-white transition enabled:hover:bg-primary-700 disabled:opacity-40">
+          <button onClick={submit} disabled={!text.trim()} className="flex h-9 items-center gap-1.5 rounded-[12px] bg-primary-600 px-4 text-sm text-white transition enabled:hover:bg-primary-700 disabled:opacity-40">
             <Check className="size-4" aria-hidden />حفظ
           </button>
         </div>
@@ -212,7 +212,7 @@ export function Notes({ videoId }: { videoId: number }) {
                 </button>
               ) : <span className="w-1" />}
               <div className="min-w-0 flex-1"><NoteText text={n.body} /></div>
-              <button onClick={() => del.mutate(n.id)} aria-label="حذف الملاحظة" className="grid size-8 shrink-0 place-items-center rounded-lg text-faint opacity-60 transition hover:bg-red-500/10 hover:text-red-600 group-hover:opacity-100">
+              <button onClick={() => del.mutate(n.id)} aria-label="حذف الملاحظة" className="grid size-8 shrink-0 place-items-center rounded-[9px] text-faint opacity-60 transition hover:bg-red-500/10 hover:text-red-600 group-hover:opacity-100">
                 <Trash2 className="size-4" />
               </button>
             </li>
@@ -234,10 +234,10 @@ export function FinishPrompt({ v, onClose }: { v: VideoDetail; onClose: () => vo
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Stars value={v.userImportance} onChange={(n) => update.mutate({ importance: n })} />
-        <button onClick={() => update.mutate({ needsReview: true })} className={cn("flex h-9 items-center gap-1.5 rounded-[10px] border px-3 text-sm", v.needsReview ? "border-primary-600 text-primary-700" : "border-line text-muted")}>
+        <button onClick={() => update.mutate({ needsReview: true })} className={cn("flex h-9 items-center gap-1.5 rounded-[12px] border px-3 text-sm", v.needsReview ? "border-primary-600 text-primary-700" : "border-line text-muted")}>
           <Repeat className="size-4" aria-hidden />يحتاج تكراراً
         </button>
-        <button onClick={() => { update.mutate({ status: v.needsReview ? "to_repeat" : "done" }); onClose(); }} className="flex h-9 items-center gap-1.5 rounded-[10px] bg-primary-600 px-4 text-sm text-white">
+        <button onClick={() => { update.mutate({ status: v.needsReview ? "to_repeat" : "done" }); onClose(); }} className="flex h-9 items-center gap-1.5 rounded-[12px] bg-primary-600 px-4 text-sm text-white">
           <Check className="size-4" aria-hidden />تمّ
         </button>
       </div>

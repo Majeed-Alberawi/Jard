@@ -71,9 +71,9 @@ function Content({ d }: { d: TodayData }) {
           <div className="mb-4 flex items-center justify-between">
             <h2 className="flex items-center gap-2 font-medium"><Target className="size-4 text-primary-600" aria-hidden />هدف اليوم</h2>
             <div className="flex items-center gap-1" role="group" aria-label="تعديل الهدف بالدقائق">
-              <button onClick={() => goal.mutate(Math.max(5, d.goalMin - 5))} aria-label="إنقاص ٥ دقائق" className="grid size-8 place-items-center rounded-full border border-line hover:bg-black/5"><Minus className="size-4" /></button>
+              <button onClick={() => goal.mutate(Math.max(5, d.goalMin - 5))} aria-label="إنقاص ٥ دقائق" className="grid size-8 place-items-center rounded-[12px] border border-line hover:bg-black/5"><Minus className="size-4" /></button>
               <span className="num min-w-14 text-center text-sm">{digits(d.goalMin)} د</span>
-              <button onClick={() => goal.mutate(Math.min(600, d.goalMin + 5))} aria-label="زيادة ٥ دقائق" className="grid size-8 place-items-center rounded-full border border-line hover:bg-black/5"><Plus className="size-4" /></button>
+              <button onClick={() => goal.mutate(Math.min(600, d.goalMin + 5))} aria-label="زيادة ٥ دقائق" className="grid size-8 place-items-center rounded-[12px] border border-line hover:bg-black/5"><Plus className="size-4" /></button>
             </div>
           </div>
           <p className="num font-display text-4xl font-medium">{digits(Math.floor(todayMin))}<span className="text-lg text-muted"> من {digits(d.goalMin)} د</span></p>
@@ -127,7 +127,7 @@ function Content({ d }: { d: TodayData }) {
 function Resume({ d }: { d: TodayData }) {
   const { last, next } = d;
   if (!last && !next)
-    return <EmptyState title="لم تبدأ بعد" hint="افتح أي فيديو من المكتبة وسيُحفظ موضعك هنا." action={<Link href="/library" className="rounded-full bg-fg px-4 py-2 text-sm text-bg">اذهب إلى المكتبة</Link>} />;
+    return <EmptyState title="لم تبدأ بعد" hint="افتح أي فيديو من المكتبة وسيُحفظ موضعك هنا." action={<Link href="/library" className="rounded-[12px] bg-fg px-4 py-2 text-sm text-bg">اذهب إلى المكتبة</Link>} />;
   return (
     <section className={cn(card, "grid content-between gap-4")} aria-label="أكمل من حيث توقفت">
       {last ? (
@@ -135,7 +135,7 @@ function Resume({ d }: { d: TodayData }) {
           <p className="text-sm text-muted">أكمل من حيث توقفت</p>
           <h2 className="line-clamp-2 text-lg font-medium leading-snug">{last.title}</h2>
           <p className="num text-sm text-muted">عند {clock(last.positionSec)} من {minutes(last.durationMin)}</p>
-          <Link href={`/video/${last.id}`} className="mt-1 flex h-11 w-fit items-center gap-2 rounded-full bg-primary-600 px-5 text-sm text-white transition hover:bg-primary-700 active:scale-[0.97]"><Play className="size-4 fill-current" aria-hidden />استئناف</Link>
+          <Link href={`/video/${last.id}`} className="mt-1 flex h-11 w-fit items-center gap-2 rounded-[12px] bg-primary-600 px-5 text-sm text-white transition hover:bg-primary-700 active:scale-[0.97]"><Play className="size-4 fill-current" aria-hidden />استئناف</Link>
         </div>
       ) : <p className="text-sm text-muted">ابدأ بالفيديو المقترح</p>}
       {next && next.id !== last?.id && (

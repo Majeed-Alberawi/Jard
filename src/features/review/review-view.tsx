@@ -101,7 +101,7 @@ function DueCard({ r, onAnswer }: { r: ReviewItem; onAnswer: (remembered: boolea
         <Badge tone="primary">الجولة {digits(r.reviewCount + 1)} · {digits(r.intervalDays)}ي</Badge>
       </div>
 
-      <div className="rounded-[10px] bg-black/[0.03] p-4 text-sm leading-relaxed dark:bg-white/5">
+      <div className="rounded-[12px] bg-black/[0.03] p-4 text-sm leading-relaxed dark:bg-white/5">
         {shown ? (
           r.coreIdea ? <p>{r.coreIdea}</p> : <p className="text-muted">لم تُسجَّل فكرة محركة لهذا الفيديو. افتحه وأضفها.</p>
         ) : (
@@ -114,8 +114,8 @@ function DueCard({ r, onAnswer }: { r: ReviewItem; onAnswer: (remembered: boolea
           <ExternalLink className="size-4" aria-hidden />افتح الفيديو{r.noteCount > 0 && <span className="num"> · {digits(r.noteCount)} ملاحظات</span>}
         </Link>
         <div className="flex gap-2">
-          <button onClick={() => onAnswer(false)} className="flex h-10 items-center gap-1.5 rounded-full border border-line px-4 text-sm text-muted transition hover:text-fg"><RotateCcw className="size-4" aria-hidden />لم أتذكر</button>
-          <button onClick={() => onAnswer(true)} className="flex h-10 items-center gap-1.5 rounded-full bg-primary-600 px-5 text-sm text-white transition hover:bg-primary-700 active:scale-95"><Check className="size-4" aria-hidden />تذكّرت</button>
+          <button onClick={() => onAnswer(false)} className="flex h-10 items-center gap-1.5 rounded-[12px] border border-line px-4 text-sm text-muted transition hover:text-fg"><RotateCcw className="size-4" aria-hidden />لم أتذكر</button>
+          <button onClick={() => onAnswer(true)} className="flex h-10 items-center gap-1.5 rounded-[12px] bg-primary-600 px-5 text-sm text-white transition hover:bg-primary-700 active:scale-95"><Check className="size-4" aria-hidden />تذكّرت</button>
         </div>
       </div>
     </article>

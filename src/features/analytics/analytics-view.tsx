@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CalendarClock, Gauge, Repeat } from "lucide-react";
+import { CalendarClock, Calculator, Gauge, Repeat } from "lucide-react";
 import { digits, minutes } from "@/lib/format";
 import { pct } from "@/lib/stats";
+import { planFinish } from "@/lib/analytics";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/misc";
 import type { AnalyticsData } from "@/server/repo/analytics";
 
@@ -82,6 +84,8 @@ function Body({ d }: { d: AnalyticsData }) {
           {d.reviews.overdueNow > 0 && <p className="num mt-3 border-t border-line pt-3 text-xs text-amber-700 dark:text-amber-400">{digits(d.reviews.overdueNow)} متأخرة الآن</p>}
         </section>
       </div>
+
+      <PlanCalculator d={d} />
 
       <div className="grid gap-4 md:grid-cols-2">
         <section className={card} aria-label="التقدم عبر الزمن">
@@ -174,7 +178,7 @@ function Empty({ text }: { text: string }) {
 function Tip({ active, payload, label, unit }: { active?: boolean; payload?: { value: number }[]; label?: string; unit: string }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg border border-line bg-bg px-3 py-2 text-xs shadow-lift" dir="rtl">
+    <div className="rounded-[9px] border border-line bg-bg px-3 py-2 text-xs shadow-lift" dir="rtl">
       <p className="text-muted">{label ? longDate(label) : ""}</p>
       <p className="num font-medium">{digits(payload[0].value)} {unit}</p>
     </div>
@@ -193,5 +197,80 @@ function Bars({ rows }: { rows: { key: string; label: string; done: number; tota
         </li>
       ))}
     </ul>
+  );
+}
+
+// Saturday-first Arabic week; value = JS getUTCDay (0 = Sunday).
+const WEEK = [["السبت", 6], ["الأحد", 0], ["الإثنين", 1], ["الثلاثاء", 2], ["الأربعاء", 3], ["الخميس", 4], ["الجمعة", 5]] as const;
+const PLAN_KEY = "jard.plan";
+const input = "h-10 rounded-[9px] border border-line bg-bg px-3 text-sm";
+
+function PlanCalculator({ d }: { d: AnalyticsData }) {
+  // Rendered only after the client-side query resolves, so reading localStorage in the initializer is hydration-safe.
+  const [saved] = useState(() => {
+    try {
+      const s = JSON.parse(window.localStorage.getItem(PLAN_KEY) ?? "null") as { min?: number; days?: number[]; scope?: string } | null;
+      return s ?? {};
+    } catch {
+      return {} as { min?: number; days?: number[]; scope?: string };
+    }
+  });
+  const [min, setMin] = useState(saved.min && saved.min > 0 ? saved.min : d.goalMin || 30);
+  const [days, setDays] = useState<number[]>(Array.isArray(saved.days) ? saved.days.filter((x) => Number.isInteger(x) && x >= 0 && x <= 6) : [6, 0, 1, 2, 3, 4, 5]);
+  const [scope, setScope] = useState(typeof saved.scope === "string" ? saved.scope : "all");
+
+  useEffect(() => {
+    try { window.localStorage.setItem(PLAN_KEY, JSON.stringify({ min, days, scope })); } catch {}
+  }, [min, days, scope]);
+
+  const scopes = [
+    { id: "all", label: "كل المتبقي", min: d.plan.allMin },
+    ...d.plan.tracks.map((t) => ({ id: `t:${t.track}`, label: `مسار: ${t.track}`, min: t.min })),
+    ...d.plan.series.map((s) => ({ id: `s:${s.id}`, label: `سلسلة: ${s.title}`, min: s.min })),
+  ];
+  const cur = scopes.find((s) => s.id === scope) ?? scopes[0];
+  const plan = planFinish(cur.min, min, days, d.today);
+  const toggle = (v: number) => setDays((x) => (x.includes(v) ? x.filter((y) => y !== v) : [...x, v]));
+
+  return (
+    <section className={card} aria-label="حاسبة موعد الانتهاء">
+      <h2 className="mb-1 flex items-center gap-2 font-medium"><Calculator className="size-4 text-primary-600" aria-hidden />حاسبة موعد الانتهاء</h2>
+      <p className="mb-4 text-xs text-muted">حدّد وقتك اليومي وأيام الدراسة لتعرف متى تنتهي من المحتوى المتبقي.</p>
+      <div className="grid gap-4 md:grid-cols-[1fr_2fr]">
+        <div className="grid content-start gap-3">
+          <label className="grid gap-1 text-sm">دقائق الدراسة في اليوم
+            <input type="number" inputMode="numeric" min={1} max={1440} value={min} onChange={(e) => setMin(Math.max(0, Math.min(1440, Math.floor(Number(e.target.value)) || 0)))} className={`${input} num`} />
+          </label>
+          <label className="grid gap-1 text-sm">ماذا تريد أن تنهي؟
+            <select value={cur.id} onChange={(e) => setScope(e.target.value)} className={input}>
+              {scopes.map((s) => <option key={s.id} value={s.id}>{s.label} ({minutes(s.min)})</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="grid content-start gap-3">
+          <fieldset>
+            <legend className="mb-1 text-sm">أيام الدراسة في الأسبوع</legend>
+            <div className="flex flex-wrap gap-2">
+              {WEEK.map(([label, v]) => (
+                <button key={v} type="button" aria-pressed={days.includes(v)} onClick={() => toggle(v)}
+                  className={`h-9 rounded-[12px] border px-3 text-sm transition-colors ${days.includes(v) ? "border-primary-600 bg-primary-600 text-white" : "border-line bg-bg text-muted"}`}>{label}</button>
+              ))}
+            </div>
+          </fieldset>
+          <div className="rounded-[9px] border border-line bg-bg p-4" aria-live="polite">
+            {cur.min <= 0 ? <p className="text-sm text-muted">لا شيء متبقٍ في هذا النطاق.</p>
+              : !plan ? <p className="text-sm text-muted">اختر يوماً واحداً على الأقل وأدخل عدد دقائق أكبر من صفر.</p>
+              : (
+                <>
+                  <p className="font-display text-2xl font-medium">{longDate(plan.finishDate)}</p>
+                  <p className="num mt-1 text-sm text-muted">
+                    {digits(plan.studyDays)} يوم دراسة، أي {digits(plan.calendarDays)} يوماً تقويمياً (≈ {digits(Math.ceil(plan.calendarDays / 7))} أسبوعاً) لإنهاء {minutes(cur.min)} بمعدل {digits(min)} د × {digits(days.length)} أيام أسبوعياً.
+                  </p>
+                </>
+              )}
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

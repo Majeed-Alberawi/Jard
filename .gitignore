@@ -49,3 +49,8 @@ next-env.d.ts
 /playwright-report/
 /.next-e2e/
 /data/e2e.db*
+
+# backups and duplicate copies
+/data/backups/
+/channel_inventory_1.db
+/data_1.json

@@ -146,7 +146,7 @@ function Item({ value, onSelect, children }: { value: string; onSelect: () => vo
     <Command.Item
       value={value}
       onSelect={onSelect}
-      className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm aria-selected:bg-primary-500/12 aria-selected:text-fg"
+      className="flex cursor-pointer items-center gap-3 rounded-[9px] px-3 py-2.5 text-sm aria-selected:bg-primary-500/12 aria-selected:text-fg"
     >
       {children}
     </Command.Item>

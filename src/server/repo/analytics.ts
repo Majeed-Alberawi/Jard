@@ -7,8 +7,16 @@ import { listCentral } from "./browse";
 import { getSettings } from "./state";
 import { today as todayData } from "./today";
 
+export interface PlanScopes {
+  allMin: number;
+  series: { id: number; title: string; min: number }[];
+  tracks: { track: string; min: number }[];
+}
+
 export interface AnalyticsData {
   timeZone: string;
+  today: string;
+  plan: PlanScopes;
   goalMin: number;
   progress: Cumulative[];
   daily: { date: string; minutes: number }[];
@@ -63,6 +71,19 @@ export function analytics(timeZone: string, now = new Date()): AnalyticsData {
 
   const open = listVideos({}).filter((v) => v.track !== SKIP && v.status !== "done");
   const remaining = open.reduce((s, v) => s + (v.durationMin ?? 0), 0);
+  const left = (v: (typeof open)[number]) => Math.max(0, (v.durationMin ?? 0) - (v.status === "in_progress" ? v.positionSec / 60 : 0));
+  const sMap = new Map<number, { id: number; title: string; min: number }>();
+  const tMap = new Map<string, number>();
+  for (const v of open) {
+    const m = left(v);
+    if (v.seriesId != null) sMap.set(v.seriesId, { id: v.seriesId, title: v.seriesTitle ?? "", min: (sMap.get(v.seriesId)?.min ?? 0) + m });
+    if (v.track) tMap.set(v.track, (tMap.get(v.track) ?? 0) + m);
+  }
+  const plan: PlanScopes = {
+    allMin: Math.round(open.reduce((a, v) => a + left(v), 0)),
+    series: [...sMap.values()].filter((x) => x.min > 0).map((x) => ({ ...x, min: Math.round(x.min) })).sort((a, b) => a.title.localeCompare(b.title, "ar")),
+    tracks: [...tMap].filter(([, m]) => m > 0).map(([track, m]) => ({ track, min: Math.round(m) })),
+  };
   const pace = estimatePace(completions, remaining, today);
   const last14 = daily.slice(-14).reduce((s, d) => s + d.minutes, 0);
 
@@ -77,6 +98,8 @@ export function analytics(timeZone: string, now = new Date()): AnalyticsData {
 
   return {
     timeZone,
+    today,
+    plan,
     goalMin: dailyGoalMin,
     progress,
     daily,

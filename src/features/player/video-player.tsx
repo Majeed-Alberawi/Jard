@@ -214,7 +214,7 @@ export function VideoPlayer({ videoId, youtubeId, title, startSec }: { videoId: 
             <button
               onClick={toggle}
               aria-label={playing ? "إيقاف مؤقت (Space)" : "تشغيل (Space)"}
-              className="grid size-12 place-items-center rounded-full bg-primary-600 text-white shadow-soft transition active:scale-95 hover:bg-primary-700"
+              className="grid size-12 place-items-center rounded-[12px] bg-primary-600 text-white shadow-soft transition active:scale-95 hover:bg-primary-700"
             >
               {playing ? <Pause className="size-5 fill-current" /> : <Play className="size-5 translate-x-[-1px] fill-current" />}
             </button>
@@ -222,13 +222,13 @@ export function VideoPlayer({ videoId, youtubeId, title, startSec }: { videoId: 
             <IconBtn label={muted ? "إلغاء الكتم (M)" : "كتم (M)"} onClick={toggleMute}>{muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}</IconBtn>
           </div>
           <div className="flex items-center gap-2">
-            <div className="glass flex rounded-xl p-0.5" role="group" aria-label="سرعة التشغيل">
+            <div className="glass flex rounded-[12px] p-0.5" role="group" aria-label="سرعة التشغيل">
               {SPEEDS.map((s) => (
                 <button
                   key={s}
                   onClick={() => setSpeed(s)}
                   aria-pressed={speed === s}
-                  className={cn("h-8 rounded-lg px-2 text-xs num transition", speed === s ? "bg-primary-600 text-white" : "text-muted hover:text-fg")}
+                  className={cn("h-8 rounded-[9px] px-2 text-xs num transition", speed === s ? "bg-primary-600 text-white" : "text-muted hover:text-fg")}
                 >
                   {digits(s)}×
                 </button>
@@ -238,7 +238,7 @@ export function VideoPlayer({ videoId, youtubeId, title, startSec }: { videoId: 
               onClick={() => set({ listenOnly: !listenOnly })}
               aria-pressed={listenOnly}
               aria-label="وضع الاستماع فقط (A)"
-              className={cn("flex h-10 items-center gap-1.5 rounded-xl border px-3 text-sm transition", listenOnly ? "border-primary-500 bg-primary-500/12 text-primary-700 dark:text-primary-300" : "border-line text-muted")}
+              className={cn("flex h-10 items-center gap-1.5 rounded-[12px] border px-3 text-sm transition", listenOnly ? "border-primary-500 bg-primary-500/12 text-primary-700 dark:text-primary-300" : "border-line text-muted")}
             >
               {listenOnly ? <Headphones className="size-4" /> : <Video className="size-4" />}
               <span className="hidden sm:inline">{listenOnly ? "استماع" : "مشاهدة"}</span>
@@ -255,7 +255,7 @@ export function VideoPlayer({ videoId, youtubeId, title, startSec }: { videoId: 
 
 function IconBtn({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button onClick={onClick} aria-label={label} className="grid size-10 place-items-center rounded-full text-muted transition hover:bg-primary-500/10 hover:text-fg active:scale-95">
+    <button onClick={onClick} aria-label={label} className="grid size-10 place-items-center rounded-[12px] text-muted transition hover:bg-primary-500/10 hover:text-fg active:scale-95">
       {children}
     </button>
   );

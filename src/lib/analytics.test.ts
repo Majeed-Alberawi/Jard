@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { adherence, cumulativeSeries, estimatePace, weekStart } from "./analytics";
+import { addDays } from "./stats";
+import { adherence, cumulativeSeries, estimatePace, planFinish, weekStart } from "./analytics";
 
 describe("weekStart", () => {
   it("starts weeks on Saturday", () => {
@@ -44,5 +45,36 @@ describe("adherence", () => {
   it("is a percentage, null when nothing was due", () => {
     expect(adherence(4, 3)).toBe(75);
     expect(adherence(0, 0)).toBeNull();
+  });
+});
+
+describe("planFinish", () => {
+  // 2026-12-14 is a Monday (1).
+  it("daily 30 min, 300 min left -> 10 days, finishes on day 10", () => {
+    expect(planFinish(300, 30, [0, 1, 2, 3, 4, 5, 6], "2026-12-14")).toEqual({ studyDays: 10, calendarDays: 10, finishDate: "2026-12-23", lastDayMin: 30 });
+  });
+  it("only Sat+Sun: skips the other days", () => {
+    // Mon start; first study day Sat 19th (30), Sun 20th (60 total) ... 90 min => Sat, Sun, Sat
+    expect(planFinish(90, 30, [6, 0], "2026-12-14")).toEqual({ studyDays: 3, calendarDays: 13, finishDate: "2026-12-26", lastDayMin: 30 });
+  });
+  it("partial last day", () => {
+    expect(planFinish(70, 30, [1], "2026-12-14")).toEqual({ studyDays: 3, calendarDays: 15, finishDate: "2026-12-28", lastDayMin: 10 });
+  });
+  it("matches brute force over many inputs", () => {
+    for (const rem of [1, 29, 30, 31, 600, 12345]) for (const per of [5, 30, 45]) for (const days of [[1], [6, 0], [0, 1, 2, 3, 4, 5, 6], [2, 4, 6]]) {
+      let d = "2026-12-14", left = rem, n = 0, cal = 0;
+      for (let i = 0; left > 0; i++, d = addDays(d, 1)) {
+        cal++;
+        if (days.includes(new Date(`${d}T00:00:00Z`).getUTCDay())) { n++; left -= per; }
+        if (left <= 0) break;
+      }
+      const p = planFinish(rem, per, days, "2026-12-14")!;
+      expect([p.studyDays, p.calendarDays, p.finishDate]).toEqual([n, cal, d]);
+    }
+  });
+  it("no days / no minutes / nothing left", () => {
+    expect(planFinish(100, 30, [], "2026-12-14")).toBeNull();
+    expect(planFinish(100, 0, [1], "2026-12-14")).toBeNull();
+    expect(planFinish(0, 30, [1], "2026-12-14")?.studyDays).toBe(0);
   });
 });

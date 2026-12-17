@@ -71,10 +71,12 @@ import { importanceScore } from "@/features/listening/score";
 export { importanceScore };
 
 /** "Listen in gaps": listening-track or gap-flagged videos, unfinished, not promoted to focus, not skipped. */
-export function listListening(maxMin?: number): VideoRow[] {
+/** done=false: lessons still to hear (importance order). done=true: finished ones, most recently heard first. */
+export function listListening(maxMin?: number, done = false): VideoRow[] {
   const rows = listVideos({}).filter(
-    (v) => (v.track === "استماع" || v.listenInGaps) && v.track !== FOCUS && v.track !== SKIP && v.status !== "done",
+    (v) => (v.track === "استماع" || v.listenInGaps) && v.track !== FOCUS && v.track !== SKIP && (done ? v.status === "done" : v.status !== "done"),
   );
+  if (done) return rows.sort((a, b) => (b.lastOpenedAt ?? "").localeCompare(a.lastOpenedAt ?? "") || b.id - a.id);
   const fit = maxMin ? rows.filter((v) => (v.durationMin ?? 0) <= maxMin) : rows;
   return fit.sort((a, b) => importanceScore(b) - importanceScore(a) || (a.durationMin ?? 0) - (b.durationMin ?? 0));
 }

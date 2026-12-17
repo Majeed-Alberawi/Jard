@@ -92,15 +92,15 @@ function BookCard({ b }: { b: BookItem }) {
           {b.series.length > 0 && (
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="text-xs text-faint">السلاسل المرتبطة</span>
-              {b.series.map((s) => <Link key={s.id} href={`/series/${s.id}`} className="rounded-full border border-line px-3 py-1 hover:bg-black/4">{s.title}</Link>)}
+              {b.series.map((s) => <Link key={s.id} href={`/series/${s.id}`} className="rounded-[12px] border border-line px-3 py-1 hover:bg-black/4">{s.title}</Link>)}
             </div>
           )}
           <div className="flex flex-wrap items-end gap-3">
             <label className="grid gap-1 text-xs text-faint">الصفحات المقروءة
-              <input type="number" min={0} inputMode="numeric" value={read} onChange={(e) => setRead(e.target.value)} onBlur={commit} className="num h-10 w-28 rounded-[10px] border border-line bg-bg px-3 text-sm text-fg" />
+              <input type="number" min={0} inputMode="numeric" value={read} onChange={(e) => setRead(e.target.value)} onBlur={commit} className="num h-10 w-28 rounded-[12px] border border-line bg-bg px-3 text-sm text-fg" />
             </label>
             <label className="grid gap-1 text-xs text-faint">إجمالي الصفحات
-              <input type="number" min={1} inputMode="numeric" value={total} onChange={(e) => setTotal(e.target.value)} onBlur={commit} className="num h-10 w-28 rounded-[10px] border border-line bg-bg px-3 text-sm text-fg" />
+              <input type="number" min={1} inputMode="numeric" value={total} onChange={(e) => setTotal(e.target.value)} onBlur={commit} className="num h-10 w-28 rounded-[12px] border border-line bg-bg px-3 text-sm text-fg" />
             </label>
             {b.totalPages && <p className="num pb-2 text-sm text-muted">{digits(value)}٪</p>}
           </div>
@@ -147,14 +147,14 @@ function BookNotes({ bookId }: { bookId: number }) {
     <div className="grid gap-2">
       <h3 className="text-sm font-medium">ملاحظات القراءة</h3>
       {data?.map((n) => (
-        <div key={n.id} className="group flex items-start gap-2 rounded-[10px] bg-black/[0.03] p-3 text-sm leading-relaxed dark:bg-white/5">
+        <div key={n.id} className="group flex items-start gap-2 rounded-[12px] bg-black/[0.03] p-3 text-sm leading-relaxed dark:bg-white/5">
           <p className="min-w-0 flex-1 whitespace-pre-wrap">{n.body}</p>
           <button onClick={() => del.mutate(n.id)} aria-label="حذف الملاحظة" className="text-faint opacity-60 hover:text-red-600 group-hover:opacity-100"><Trash2 className="size-4" /></button>
         </div>
       ))}
       <div className="flex gap-2">
-        <textarea value={text} rows={2} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") submit(); }} placeholder="فائدة، اقتباس، أو سؤال…" aria-label="ملاحظة قراءة جديدة" className="min-w-0 flex-1 resize-none rounded-[10px] border border-line bg-bg p-3 text-sm outline-none focus-visible:border-primary-500" />
-        <button onClick={submit} disabled={!text.trim()} className="h-fit self-end rounded-[10px] bg-primary-600 px-4 py-2.5 text-sm text-white enabled:hover:bg-primary-700 disabled:opacity-40">حفظ</button>
+        <textarea value={text} rows={2} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") submit(); }} placeholder="فائدة، اقتباس، أو سؤال…" aria-label="ملاحظة قراءة جديدة" className="min-w-0 flex-1 resize-none rounded-[12px] border border-line bg-bg p-3 text-sm outline-none focus-visible:border-primary-500" />
+        <button onClick={submit} disabled={!text.trim()} className="h-fit self-end rounded-[12px] bg-primary-600 px-4 py-2.5 text-sm text-white enabled:hover:bg-primary-700 disabled:opacity-40">حفظ</button>
       </div>
     </div>
   );
