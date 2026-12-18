@@ -86,6 +86,10 @@ export class Db {
 type G = typeof globalThis & { __jardDb?: Db };
 
 function open(): Db {
+  if (process.env.NODE_ENV === "production" && !process.env.JARD_DB) {
+    if (!process.env.TURSO_URL) throw new Error("TURSO_URL is not set in this environment (Vercel: Settings > Environment Variables, tick Production, then redeploy)");
+    if (!process.env.TURSO_TOKEN) throw new Error("TURSO_TOKEN is not set in this environment");
+  }
   let url = REMOTE;
   if (!url) {
     if (!fs.existsSync(/*turbopackIgnore: true*/ DB_PATH)) {
